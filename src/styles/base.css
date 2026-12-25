@@ -1,0 +1,270 @@
+/*
+ * Shared Concepts Brand & Design System (@concepts-run/kit)
+ *
+ * Light/dark architecture uses native CSS light-dark() + <meta name="color-scheme">
+ * so every Concepts site follows OS preference with zero JS and avoids FOUC.
+ *
+ * Set `data-concepts-site="hub" | "robotics" | "ai" | "agentic"` on <html>
+ * to select the site's signature accent palette while keeping the shared editorial
+ * surfaces, typography, grid, and interaction grammar consistent across the network.
+ */
+
+:root {
+  color-scheme: light dark;
+
+  /* Shared neutral editorial surfaces & ink */
+  --surface-page: light-dark(#fafaf7, #0d1015);
+  --surface-card: light-dark(#ffffff, #141922);
+  --surface-subtle: light-dark(#f3f3ee, #1a212d);
+  --surface-code: light-dark(#f0f2f6, #11161f);
+  --ink-primary: light-dark(#151922, #eef1f6);
+  --ink-secondary: light-dark(#475162, #9aa4b5);
+  --ink-muted: light-dark(#647082, #7d889b);
+  --border-subtle: light-dark(#e4e6eb, #242d3d);
+  --border-strong: light-dark(#cbd2dc, #364358);
+  --grid-dot: light-dark(rgba(21, 25, 34, 0.08), rgba(238, 241, 246, 0.08));
+
+  /* Default (hub / concepts.run) accent — Indigo Editorial */
+  --brand-accent: light-dark(#4338ca, #818cf8);
+  --brand-accent-soft: light-dark(#eef2ff, #1e1f44);
+
+  /* Robotics coordinate-axis tokens (available across all sites for diagrams) */
+  --axis-x: light-dark(#dc2626, #f87171);
+  --axis-y: light-dark(#16a34a, #4ade80);
+  --axis-z: light-dark(#2563eb, #60a5fa);
+
+  /* Per-site accent tokens for cross-site cards & switcher dots */
+  --accent-hub: light-dark(#4338ca, #818cf8);
+  --accent-robotics: light-dark(#1d4ed8, #60a5fa);
+  --accent-ai: light-dark(#7c3aed, #a78bfa);
+  --accent-agentic: light-dark(#0f766e, #2dd4bf);
+}
+
+:root[data-concepts-site="hub"] {
+  --brand-accent: light-dark(#4338ca, #818cf8);
+  --brand-accent-soft: light-dark(#eef2ff, #1e1f44);
+}
+
+:root[data-concepts-site="robotics"] {
+  --brand-accent: light-dark(#1d4ed8, #60a5fa);
+  --brand-accent-soft: light-dark(#eff4ff, #172542);
+}
+
+:root[data-concepts-site="ai"] {
+  --brand-accent: light-dark(#7c3aed, #a78bfa);
+  --brand-accent-soft: light-dark(#f5f3ff, #271a45);
+}
+
+:root[data-concepts-site="agentic"] {
+  --brand-accent: light-dark(#0f766e, #2dd4bf);
+  --brand-accent-soft: light-dark(#f0fdfa, #11302e);
+}
+
+:root:has(> head > meta[name="color-scheme"][content="dark"]) {
+  color-scheme: dark;
+}
+
+:root:has(> head > meta[name="color-scheme"][content="light"]) {
+  color-scheme: light;
+}
+
+html {
+  background-color: var(--surface-page);
+  color: var(--ink-primary);
+}
+
+body {
+  background-color: var(--surface-page);
+  color: var(--ink-primary);
+  font-family: var(--font-geist-sans), system-ui, -apple-system, sans-serif;
+  accent-color: var(--brand-accent);
+}
+
+/* Subtle engineering dot-grid background utility */
+.bg-engineering-grid {
+  background-image: radial-gradient(var(--grid-dot) 1px, transparent 1px);
+  background-size: 20px 20px;
+}
+
+/* Two-state theme toggle icon visibility via pure CSS selectors */
+.theme-toggle .icon-to-light {
+  display: none;
+}
+.theme-toggle .icon-to-dark {
+  display: inline-flex;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not(:has(> head > meta[name="color-scheme"][content="light"]))
+    .theme-toggle
+    .icon-to-light {
+    display: inline-flex;
+  }
+  :root:not(:has(> head > meta[name="color-scheme"][content="light"]))
+    .theme-toggle
+    .icon-to-dark {
+    display: none;
+  }
+}
+
+:root:has(> head > meta[name="color-scheme"][content="dark"])
+  .theme-toggle
+  .icon-to-light {
+  display: inline-flex;
+}
+:root:has(> head > meta[name="color-scheme"][content="dark"])
+  .theme-toggle
+  .icon-to-dark {
+  display: none;
+}
+
+/* Accessible <details>/<summary> accordion styling */
+.course-accordion details > summary {
+  list-style: none;
+  cursor: pointer;
+}
+
+.course-accordion details > summary::-webkit-details-marker {
+  display: none;
+}
+
+.course-accordion details > summary .accordion-chevron {
+  transition: rotate 0.2s ease;
+  rotate: -90deg;
+}
+
+.course-accordion details[open] > summary .accordion-chevron {
+  rotate: 0deg;
+}
+
+.course-accordion details::details-content {
+  interpolate-size: allow-keywords;
+  overflow: clip;
+  contain: layout;
+}
+
+.course-accordion details:not([open])::details-content {
+  block-size: 0;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .course-accordion details::details-content {
+    transition:
+      block-size 0.25s ease-in-out,
+      content-visibility 0.25s ease-in-out,
+      display 0.25s ease-in-out;
+    transition-behavior: allow-discrete;
+  }
+}
+
+/* Brand-consistent range slider fallback when accent-color is unsupported */
+@supports not (accent-color: auto) {
+  input[type="range"] {
+    -webkit-appearance: none;
+    appearance: none;
+    background: transparent;
+  }
+
+  input[type="range"]::-webkit-slider-runnable-track {
+    width: 100%;
+    height: 6px;
+    background: var(--border-strong);
+    border-radius: 999px;
+  }
+
+  input[type="range"]::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    appearance: none;
+    height: 16px;
+    width: 16px;
+    border-radius: 50%;
+    background: var(--brand-accent);
+    cursor: pointer;
+    margin-top: -5px;
+  }
+
+  input[type="range"]::-moz-range-track {
+    width: 100%;
+    height: 6px;
+    background: var(--border-strong);
+    border-radius: 999px;
+  }
+
+  input[type="range"]::-moz-range-thumb {
+    height: 16px;
+    width: 16px;
+    border: 0;
+    border-radius: 50%;
+    background: var(--brand-accent);
+    cursor: pointer;
+  }
+}
+
+/* Active navigation indicator (never color alone - WCAG 1.4.1) */
+.site-nav-link[aria-current="page"] {
+  color: var(--ink-primary);
+  font-weight: 600;
+  background-color: var(--brand-accent-soft);
+  box-shadow: inset 0 -2px 0 0 var(--brand-accent);
+}
+
+/* Visible focus rings */
+:focus-visible {
+  outline: 2px solid var(--brand-accent);
+  outline-offset: 2px;
+}
+
+/* Visually hidden utility + keyboard-accessible skip link */
+.visually-hidden:where(:not(:focus-within, :active)) {
+  position: absolute !important;
+  clip-path: inset(50%) !important;
+  overflow: hidden !important;
+  width: 1px !important;
+  height: 1px !important;
+  margin: -1px !important;
+  padding: 0 !important;
+  border: 0 !important;
+  white-space: nowrap !important;
+}
+
+.skip-link:is(:focus-within, :active) {
+  position: fixed;
+  top: 0.75rem;
+  left: 0.75rem;
+  z-index: 60;
+  border-radius: 0.5rem;
+  background: var(--brand-accent);
+  color: #ffffff;
+  padding: 0.5rem 0.875rem;
+  font-size: 0.875rem;
+  font-weight: 600;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
+}
+
+/* Styled native <progress> bar (.concepts-progress + legacy .rc-progress alias) */
+.concepts-progress,
+.rc-progress {
+  appearance: none;
+  border: 0 solid;
+  overflow: clip;
+  border-radius: 9999px;
+  background: var(--surface-subtle);
+}
+
+.concepts-progress::-webkit-progress-bar,
+.rc-progress::-webkit-progress-bar {
+  background: transparent;
+}
+
+.concepts-progress::-webkit-progress-value,
+.rc-progress::-webkit-progress-value {
+  background: var(--brand-accent);
+  border-radius: 9999px;
+  transition: inline-size 0.3s;
+}
+
+.concepts-progress::-moz-progress-bar,
+.rc-progress::-moz-progress-bar {
+  background: var(--brand-accent);
+  border-radius: 9999px;
+}
