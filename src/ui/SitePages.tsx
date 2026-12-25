@@ -21,21 +21,21 @@ function DefaultLink({ href, className, children }: LinkComponentProps) {
   );
 }
 
-function ArticleCard({
-  article,
+function PostCard({
+  post,
   LinkComponent = DefaultLink,
 }: {
-  article: ArticleMeta;
+  post: ArticleMeta;
   LinkComponent?: ComponentType<LinkComponentProps>;
 }) {
   return (
     <LinkComponent
-      href={`/articles/${article.slug}`}
+      href={`/blog/${post.slug}`}
       className="group flex flex-col justify-between rounded-2xl border border-[var(--border-subtle)] bg-[var(--surface-card)] p-6 shadow-xs transition-all hover:border-[var(--border-strong)] hover:shadow-sm"
     >
       <div className="space-y-3">
         <div className="flex flex-wrap items-center gap-2">
-          {article.labels.map((item) => (
+          {post.labels.map((item) => (
             <span
               key={`${item.labelSlug}-${item.sublabelSlug ?? ""}`}
               className="rounded-full border border-[var(--border-subtle)] bg-[var(--brand-accent-soft)] px-2.5 py-0.5 font-mono text-[11px] font-medium text-[var(--brand-accent)]"
@@ -46,19 +46,19 @@ function ArticleCard({
         </div>
 
         <h3 className="text-lg font-semibold tracking-tight text-[var(--ink-primary)] transition-colors group-hover:text-[var(--brand-accent)]">
-          {article.title}
+          {post.title}
         </h3>
 
-        {article.description && (
+        {post.description && (
           <p className="text-sm leading-relaxed text-[var(--ink-secondary)]">
-            {article.description}
+            {post.description}
           </p>
         )}
       </div>
 
       <div className="mt-5 flex items-center justify-between border-t border-[var(--border-subtle)] pt-3 font-mono text-xs text-[var(--ink-muted)]">
-        <span>{article.date || "Unscheduled"}</span>
-        <span>{article.readingMinutes} min read</span>
+        <span>{post.date || "Unscheduled"}</span>
+        <span>{post.readingMinutes} min read</span>
       </div>
     </LinkComponent>
   );
@@ -66,19 +66,19 @@ function ArticleCard({
 
 export function SiteHomeView({
   site,
-  articles,
+  posts,
   subjects,
   referenceCount,
   LinkComponent = DefaultLink,
 }: {
   site: ConceptsSiteId;
-  articles: readonly ArticleMeta[];
+  posts: readonly ArticleMeta[];
   subjects: readonly SubjectNavNode[];
   referenceCount: number;
   LinkComponent?: ComponentType<LinkComponentProps>;
 }) {
   const meta = getConceptsSite(site);
-  const recent = articles.slice(0, 6);
+  const recent = posts.slice(0, 6);
 
   return (
     <div>
@@ -107,11 +107,11 @@ export function SiteHomeView({
 
             <div className="flex flex-wrap items-center gap-3 pt-2">
               <LinkComponent
-                href="/articles"
+                href="/blog"
                 className="inline-flex items-center gap-2 rounded-lg bg-[var(--brand-accent)] px-4 py-2.5 text-sm font-medium text-white shadow-xs transition-opacity hover:opacity-90"
               >
                 <FileText className="h-4 w-4" aria-hidden="true" />
-                <span>Read Articles</span>
+                <span>Read Blog</span>
                 <ArrowRight className="h-4 w-4" aria-hidden="true" />
               </LinkComponent>
               <LinkComponent
@@ -203,23 +203,23 @@ export function SiteHomeView({
         </section>
       )}
 
-      {/* Latest Articles */}
+      {/* Latest Blog Posts */}
       <section className="mx-auto max-w-6xl px-4 py-14 sm:px-6">
         <div className="flex items-end justify-between gap-4">
           <div className="space-y-1">
             <p className="font-mono text-xs font-semibold uppercase tracking-wider text-[var(--brand-accent)]">
-              Blog &amp; Tutorials
+              Blog
             </p>
             <h2 className="text-2xl font-semibold tracking-tight text-[var(--ink-primary)]">
-              Latest Articles
+              Latest Posts
             </h2>
           </div>
-          {articles.length > 0 && (
+          {posts.length > 0 && (
             <LinkComponent
-              href="/articles"
+              href="/blog"
               className="font-mono text-xs text-[var(--brand-accent)] hover:underline"
             >
-              View all ({articles.length}) →
+              View all ({posts.length}) →
             </LinkComponent>
           )}
         </div>
@@ -227,12 +227,12 @@ export function SiteHomeView({
         {recent.length === 0 ? (
           <div className="mt-6 rounded-2xl border border-dashed border-[var(--border-strong)] bg-[var(--surface-card)] p-8">
             <p className="text-sm font-medium text-[var(--ink-primary)]">
-              No articles published yet.
+              No posts published yet.
             </p>
             <p className="mt-1.5 text-sm leading-relaxed text-[var(--ink-secondary)]">
               Add an MDX file to{" "}
               <code className="rounded bg-[var(--surface-code)] px-1.5 py-0.5 font-mono text-xs">
-                content/articles/
+                content/posts/
               </code>{" "}
               with{" "}
               <code className="rounded bg-[var(--surface-code)] px-1.5 py-0.5 font-mono text-xs">
@@ -247,10 +247,10 @@ export function SiteHomeView({
           </div>
         ) : (
           <div className="mt-6 grid gap-6 md:grid-cols-2 lg:grid-cols-3">
-            {recent.map((article) => (
-              <ArticleCard
-                key={article.slug}
-                article={article}
+            {recent.map((post) => (
+              <PostCard
+                key={post.slug}
+                post={post}
                 LinkComponent={LinkComponent}
               />
             ))}
@@ -261,12 +261,12 @@ export function SiteHomeView({
   );
 }
 
-export function ArticlesIndexView({
-  articles,
+export function BlogIndexView({
+  posts,
   subjects,
   LinkComponent = DefaultLink,
 }: {
-  articles: readonly ArticleMeta[];
+  posts: readonly ArticleMeta[];
   subjects: readonly SubjectNavNode[];
   LinkComponent?: ComponentType<LinkComponentProps>;
 }) {
@@ -275,13 +275,13 @@ export function ArticlesIndexView({
       <section className="bg-engineering-grid border-b border-[var(--border-subtle)]">
         <div className="mx-auto max-w-6xl px-4 py-14 sm:px-6">
           <p className="font-mono text-xs font-semibold uppercase tracking-wider text-[var(--brand-accent)]">
-            Blog &amp; Tutorials
+            Posts &amp; Tutorials
           </p>
           <h1 className="mt-2 text-3xl font-semibold tracking-tight text-[var(--ink-primary)] sm:text-4xl">
-            Articles
+            Blog
           </h1>
           <p className="mt-3 max-w-2xl text-base text-[var(--ink-secondary)]">
-            Visual-first explainers, tutorials, and interactive MDX essays.
+            Visual-first explainers, tutorials, and interactive MDX posts.
           </p>
 
           {subjects.length > 0 && (
@@ -302,25 +302,25 @@ export function ArticlesIndexView({
       </section>
 
       <section className="mx-auto max-w-6xl px-4 py-12 sm:px-6">
-        {articles.length === 0 ? (
+        {posts.length === 0 ? (
           <div className="rounded-2xl border border-dashed border-[var(--border-strong)] bg-[var(--surface-card)] p-8">
             <p className="text-sm font-medium text-[var(--ink-primary)]">
-              Ready for your first MDX article.
+              Ready for your first MDX post.
             </p>
             <p className="mt-1.5 text-sm text-[var(--ink-secondary)]">
               Create{" "}
               <code className="rounded bg-[var(--surface-code)] px-1.5 py-0.5 font-mono text-xs">
-                content/articles/my-first-post.mdx
+                content/posts/my-first-post.mdx
               </code>{" "}
               to publish here.
             </p>
           </div>
         ) : (
           <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
-            {articles.map((article) => (
-              <ArticleCard
-                key={article.slug}
-                article={article}
+            {posts.map((post) => (
+              <PostCard
+                key={post.slug}
+                post={post}
                 LinkComponent={LinkComponent}
               />
             ))}
@@ -334,12 +334,12 @@ export function ArticlesIndexView({
 export function SubjectIndexView({
   subject,
   activeSublabelSlug,
-  articles,
+  posts,
   LinkComponent = DefaultLink,
 }: {
   subject: SubjectNavNode;
   activeSublabelSlug?: string;
-  articles: readonly ArticleMeta[];
+  posts: readonly ArticleMeta[];
   LinkComponent?: ComponentType<LinkComponentProps>;
 }) {
   const activeSub = subject.sublabels.find(
@@ -351,8 +351,8 @@ export function SubjectIndexView({
       <section className="bg-engineering-grid border-b border-[var(--border-subtle)]">
         <div className="mx-auto max-w-6xl px-4 py-14 sm:px-6">
           <div className="flex items-center gap-2 font-mono text-xs text-[var(--ink-muted)]">
-            <LinkComponent href="/articles" className="hover:text-[var(--brand-accent)]">
-              Articles
+            <LinkComponent href="/blog" className="hover:text-[var(--brand-accent)]">
+              Blog
             </LinkComponent>
             <span>/</span>
             <LinkComponent href={subject.href} className="hover:text-[var(--brand-accent)]">
@@ -407,10 +407,10 @@ export function SubjectIndexView({
 
       <section className="mx-auto max-w-6xl px-4 py-12 sm:px-6">
         <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
-          {articles.map((article) => (
-            <ArticleCard
-              key={article.slug}
-              article={article}
+          {posts.map((post) => (
+            <PostCard
+              key={post.slug}
+              post={post}
               LinkComponent={LinkComponent}
             />
           ))}
@@ -420,28 +420,28 @@ export function SubjectIndexView({
   );
 }
 
-export function ArticleShellView({
-  article,
+export function PostShellView({
+  post,
   children,
   LinkComponent = DefaultLink,
 }: {
-  article: ArticleMeta;
+  post: ArticleMeta;
   children: ReactNode;
   LinkComponent?: ComponentType<LinkComponentProps>;
 }) {
   return (
     <article className="mx-auto max-w-3xl px-4 py-12 sm:px-6">
       <LinkComponent
-        href="/articles"
+        href="/blog"
         className="inline-flex items-center gap-1.5 font-mono text-xs text-[var(--ink-muted)] transition-colors hover:text-[var(--brand-accent)]"
       >
-        <span>←</span> Back to Articles
+        <span>←</span> Back to Blog
       </LinkComponent>
 
       <header className="mt-6 space-y-4 border-b border-[var(--border-subtle)] pb-8">
-        {article.labels.length > 0 && (
+        {post.labels.length > 0 && (
           <div className="flex flex-wrap gap-2">
-            {article.labels.map((item) => (
+            {post.labels.map((item) => (
               <span
                 key={`${item.labelSlug}-${item.sublabelSlug ?? ""}`}
                 className="inline-flex items-center gap-1 rounded-full border border-[var(--border-subtle)] bg-[var(--brand-accent-soft)] px-2.5 py-0.5 font-mono text-xs font-medium text-[var(--brand-accent)]"
@@ -465,25 +465,25 @@ export function ArticleShellView({
         )}
 
         <h1 className="text-3xl font-semibold tracking-tight text-[var(--ink-primary)] sm:text-4xl">
-          {article.title}
+          {post.title}
         </h1>
 
-        {article.description && (
+        {post.description && (
           <p className="text-base leading-relaxed text-[var(--ink-secondary)]">
-            {article.description}
+            {post.description}
           </p>
         )}
 
         <div className="flex flex-wrap items-center gap-3 font-mono text-xs text-[var(--ink-muted)]">
-          {article.date && <span>{article.date}</span>}
-          {article.author && (
+          {post.date && <span>{post.date}</span>}
+          {post.author && (
             <>
               <span>·</span>
-              <span>{article.author}</span>
+              <span>{post.author}</span>
             </>
           )}
           <span>·</span>
-          <span>{article.readingMinutes} min read</span>
+          <span>{post.readingMinutes} min read</span>
         </div>
       </header>
 

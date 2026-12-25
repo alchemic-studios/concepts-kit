@@ -23,8 +23,8 @@ export {
   conceptsMdxComponents,
 } from "./MdxComponents";
 export {
-  ArticleShellView,
-  ArticlesIndexView,
+  BlogIndexView,
+  PostShellView,
   ReferencesView,
   SiteHomeView,
   SubjectIndexView,
