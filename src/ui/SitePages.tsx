@@ -2,7 +2,7 @@ import type { ComponentType, ReactNode } from "react";
 import { ArrowRight, ArrowUpRight, BookOpen, FileText, FolderTree } from "lucide-react";
 import type {
   ArticleMeta,
-  ReferencesData,
+  ResourcesData,
   SubjectNavNode,
 } from "../content";
 import {
@@ -68,13 +68,13 @@ export function SiteHomeView({
   site,
   posts,
   subjects,
-  referenceCount,
+  resourceCount,
   LinkComponent = DefaultLink,
 }: {
   site: ConceptsSiteId;
   posts: readonly ArticleMeta[];
   subjects: readonly SubjectNavNode[];
-  referenceCount: number;
+  resourceCount: number;
   LinkComponent?: ComponentType<LinkComponentProps>;
 }) {
   const meta = getConceptsSite(site);
@@ -115,12 +115,12 @@ export function SiteHomeView({
                 <ArrowRight className="h-4 w-4" aria-hidden="true" />
               </LinkComponent>
               <LinkComponent
-                href="/references"
+                href="/resources"
                 className="inline-flex items-center gap-2 rounded-lg border border-[var(--border-subtle)] bg-[var(--surface-card)] px-4 py-2.5 text-sm font-medium text-[var(--ink-primary)] transition-colors hover:border-[var(--border-strong)]"
               >
                 <BookOpen className="h-4 w-4" aria-hidden="true" />
                 <span>
-                  References{referenceCount > 0 ? ` (${referenceCount})` : ""}
+                  Resources{resourceCount > 0 ? ` (${resourceCount})` : ""}
                 </span>
               </LinkComponent>
             </div>
@@ -492,7 +492,7 @@ export function PostShellView({
   );
 }
 
-export function ReferencesView({ data }: { data: ReferencesData }) {
+export function ResourcesView({ data }: { data: ResourcesData }) {
   const totalItems = data.categories.reduce(
     (sum, cat) => sum + cat.items.length,
     0
@@ -518,7 +518,7 @@ export function ReferencesView({ data }: { data: ReferencesData }) {
                 <strong className="text-[var(--brand-accent)]">
                   {totalItems}
                 </strong>{" "}
-                references
+                resources
               </span>
               <span aria-hidden="true">·</span>
               <span>{data.categories.length} categories</span>
@@ -531,12 +531,12 @@ export function ReferencesView({ data }: { data: ReferencesData }) {
         {data.categories.length === 0 ? (
           <div className="rounded-2xl border border-dashed border-[var(--border-strong)] bg-[var(--surface-card)] p-8">
             <p className="text-sm font-medium text-[var(--ink-primary)]">
-              No references added yet.
+              No resources added yet.
             </p>
             <p className="mt-1.5 text-sm text-[var(--ink-secondary)]">
               Add categorized courses, books, papers, and interactive tools in{" "}
               <code className="rounded bg-[var(--surface-code)] px-1.5 py-0.5 font-mono text-xs">
-                content/references.mdx
+                content/resources.mdx
               </code>{" "}
               to populate this directory.
             </p>

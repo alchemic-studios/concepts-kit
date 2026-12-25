@@ -25,7 +25,7 @@ export {
 export {
   BlogIndexView,
   PostShellView,
-  ReferencesView,
+  ResourcesView,
   SiteHomeView,
   SubjectIndexView,
 } from "./SitePages";

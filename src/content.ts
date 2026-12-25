@@ -47,7 +47,7 @@ export interface SubjectNavNode {
   sublabels: SubjectSublabelNode[];
 }
 
-export interface ReferenceItem {
+export interface ResourceItem {
   title: string;
   author?: string;
   url: string;
@@ -55,16 +55,16 @@ export interface ReferenceItem {
   tags?: string[];
 }
 
-export interface ReferenceCategory {
+export interface ResourceCategory {
   name: string;
   description?: string;
-  items: ReferenceItem[];
+  items: ResourceItem[];
 }
 
-export interface ReferencesData {
+export interface ResourcesData {
   title: string;
   description: string;
-  categories: ReferenceCategory[];
+  categories: ResourceCategory[];
 }
 
 export function slugifyLabel(input: string): string {
@@ -288,21 +288,21 @@ export function filterArticlesBySubject(
   );
 }
 
-export function loadReferences(referencesPath: string): ReferencesData {
-  if (!fs.existsSync(referencesPath)) {
+export function loadResources(resourcesPath: string): ResourcesData {
+  if (!fs.existsSync(resourcesPath)) {
     return {
-      title: "References",
+      title: "Resources",
       description:
         "Curated external courses, papers, visual guides, and tools for learning this domain.",
       categories: [],
     };
   }
 
-  const raw = fs.readFileSync(referencesPath, "utf-8");
+  const raw = fs.readFileSync(resourcesPath, "utf-8");
   const { data } = matter(raw);
   const record = data as Record<string, unknown>;
 
-  const categories: ReferenceCategory[] = Array.isArray(record.categories)
+  const categories: ResourceCategory[] = Array.isArray(record.categories)
     ? record.categories
         .filter((c): c is Record<string, unknown> => Boolean(c && typeof c === "object"))
         .map((c) => {
@@ -311,7 +311,7 @@ export function loadReferences(referencesPath: string): ReferencesData {
             : Array.isArray(c.resources)
               ? c.resources
               : [];
-          const items: ReferenceItem[] = rawItems
+          const items: ResourceItem[] = rawItems
             .filter((i): i is Record<string, unknown> => Boolean(i && typeof i === "object"))
             .map((i) => ({
               title: typeof i.title === "string" ? i.title : "",
@@ -339,7 +339,7 @@ export function loadReferences(referencesPath: string): ReferencesData {
     : [];
 
   return {
-    title: typeof record.title === "string" ? record.title : "References",
+    title: typeof record.title === "string" ? record.title : "Resources",
     description:
       typeof record.description === "string"
         ? record.description
