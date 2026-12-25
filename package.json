@@ -1,7 +1,7 @@
 {
   "name": "@concepts-run/kit",
-  "version": "0.1.0",
-  "description": "Shared brand system, design tokens, UI chrome, and interactive curriculum primitives for the Concepts network (concepts.run)",
+  "version": "0.2.0",
+  "description": "Shared brand system, design tokens, UI chrome, MDX content engine, and subject-label navigation for the Concepts network (concepts.run)",
   "type": "module",
   "private": true,
   "sideEffects": [
@@ -11,6 +11,10 @@
     ".": {
       "types": "./dist/index.d.ts",
       "default": "./dist/index.js"
+    },
+    "./content": {
+      "types": "./dist/content.d.ts",
+      "default": "./dist/content.js"
     },
     "./ui": {
       "types": "./dist/ui/index.d.ts",
@@ -26,12 +30,16 @@
     "build": "tsc -p tsconfig.json",
     "typecheck": "tsc -p tsconfig.json --noEmit"
   },
+  "dependencies": {
+    "gray-matter": "^4.0.3"
+  },
   "peerDependencies": {
     "lucide-react": ">=0.400.0",
     "react": ">=19.0.0",
     "react-dom": ">=19.0.0"
   },
   "devDependencies": {
+    "@types/node": "^20.0.0",
     "@types/react": "^19.0.0",
     "@types/react-dom": "^19.0.0",
     "lucide-react": "^1.82.0",

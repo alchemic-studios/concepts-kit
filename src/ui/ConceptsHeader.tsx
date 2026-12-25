@@ -14,6 +14,7 @@ import { ThemeToggle } from "./ThemeToggle";
 export interface NavLinkItem {
   href: string;
   label: string;
+  children?: readonly { href: string; label: string; count?: number }[];
 }
 
 export interface LinkComponentProps {
@@ -53,6 +54,7 @@ export function ConceptsHeader({
 }) {
   const [mobileOpen, setMobileOpen] = useState(false);
   const [networkOpen, setNetworkOpen] = useState(false);
+  const [openDropdown, setOpenDropdown] = useState<string | null>(null);
   const currentSite = getConceptsSite(site);
 
   const isActive = (href: string) => {
@@ -82,7 +84,10 @@ export function ConceptsHeader({
             <div className="relative hidden md:block">
               <button
                 type="button"
-                onClick={() => setNetworkOpen((prev) => !prev)}
+                onClick={() => {
+                  setOpenDropdown(null);
+                  setNetworkOpen((prev) => !prev);
+                }}
                 aria-expanded={networkOpen}
                 aria-haspopup="menu"
                 className="inline-flex items-center gap-1 rounded-full border border-[var(--border-subtle)] bg-[var(--surface-subtle)] px-2.5 py-1 font-mono text-[11px] font-medium text-[var(--ink-secondary)] transition-colors hover:border-[var(--border-strong)] hover:text-[var(--ink-primary)]"
@@ -153,15 +158,89 @@ export function ConceptsHeader({
           <ul className="hidden items-center gap-1 sm:flex">
             {navLinks.map((link) => {
               const active = isActive(link.href);
+              const hasChildren = Boolean(link.children && link.children.length > 0);
+              const dropdownOpen = openDropdown === link.href;
+
+              if (!hasChildren) {
+                return (
+                  <li key={link.href}>
+                    <LinkComponent
+                      href={link.href}
+                      aria-current={active ? "page" : undefined}
+                      className="site-nav-link rounded-md px-3 py-2 text-sm text-[var(--ink-secondary)] transition-colors hover:bg-[var(--surface-subtle)] hover:text-[var(--ink-primary)]"
+                    >
+                      {link.label}
+                    </LinkComponent>
+                  </li>
+                );
+              }
+
               return (
-                <li key={link.href}>
-                  <LinkComponent
-                    href={link.href}
-                    aria-current={active ? "page" : undefined}
-                    className="site-nav-link rounded-md px-3 py-2 text-sm text-[var(--ink-secondary)] transition-colors hover:bg-[var(--surface-subtle)] hover:text-[var(--ink-primary)]"
-                  >
-                    {link.label}
-                  </LinkComponent>
+                <li key={link.href} className="relative">
+                  <div className="inline-flex items-center">
+                    <LinkComponent
+                      href={link.href}
+                      aria-current={active ? "page" : undefined}
+                      className="site-nav-link rounded-l-md py-2 pl-3 pr-1.5 text-sm text-[var(--ink-secondary)] transition-colors hover:bg-[var(--surface-subtle)] hover:text-[var(--ink-primary)]"
+                    >
+                      {link.label}
+                    </LinkComponent>
+                    <button
+                      type="button"
+                      aria-expanded={dropdownOpen}
+                      aria-label={`Toggle ${link.label} sublabels`}
+                      onClick={() => {
+                        setNetworkOpen(false);
+                        setOpenDropdown(dropdownOpen ? null : link.href);
+                      }}
+                      className="rounded-r-md py-2 pl-1 pr-2 text-[var(--ink-secondary)] transition-colors hover:bg-[var(--surface-subtle)] hover:text-[var(--ink-primary)]"
+                    >
+                      <ChevronDown
+                        className={`h-3.5 w-3.5 transition-transform ${
+                          dropdownOpen ? "rotate-180" : ""
+                        }`}
+                        aria-hidden="true"
+                      />
+                    </button>
+                  </div>
+
+                  {dropdownOpen && (
+                    <>
+                      <div
+                        className="fixed inset-0 z-40"
+                        aria-hidden="true"
+                        onClick={() => setOpenDropdown(null)}
+                      />
+                      <div
+                        role="menu"
+                        className="absolute right-0 z-50 mt-2 w-56 rounded-xl border border-[var(--border-subtle)] bg-[var(--surface-card)] p-1.5 shadow-lg"
+                      >
+                        <LinkComponent
+                          href={link.href}
+                          onClick={() => setOpenDropdown(null)}
+                          className="block rounded-lg px-3 py-2 text-xs font-semibold text-[var(--ink-primary)] hover:bg-[var(--surface-subtle)]"
+                        >
+                          All {link.label}
+                        </LinkComponent>
+                        <div className="my-1 h-px bg-[var(--border-subtle)]" />
+                        {link.children?.map((sub) => (
+                          <LinkComponent
+                            key={sub.href}
+                            href={sub.href}
+                            onClick={() => setOpenDropdown(null)}
+                            className="flex items-center justify-between rounded-lg px-3 py-1.5 text-xs text-[var(--ink-secondary)] hover:bg-[var(--surface-subtle)] hover:text-[var(--ink-primary)]"
+                          >
+                            <span>{sub.label}</span>
+                            {sub.count !== undefined && (
+                              <span className="font-mono text-[10px] text-[var(--ink-muted)]">
+                                {sub.count}
+                              </span>
+                            )}
+                          </LinkComponent>
+                        ))}
+                      </div>
+                    </>
+                  )}
                 </li>
               );
             })}
@@ -206,6 +285,21 @@ export function ConceptsHeader({
                   >
                     {link.label}
                   </LinkComponent>
+                  {link.children && link.children.length > 0 && (
+                    <ul className="ml-4 mt-1 flex flex-col gap-0.5 border-l border-[var(--border-subtle)] pl-2">
+                      {link.children.map((sub) => (
+                        <li key={sub.href}>
+                          <LinkComponent
+                            href={sub.href}
+                            onClick={() => setMobileOpen(false)}
+                            className="block rounded-md px-2.5 py-1.5 text-xs text-[var(--ink-secondary)] hover:bg-[var(--surface-subtle)] hover:text-[var(--ink-primary)]"
+                          >
+                            {sub.label}
+                          </LinkComponent>
+                        </li>
+                      ))}
+                    </ul>
+                  )}
                 </li>
               );
             })}
