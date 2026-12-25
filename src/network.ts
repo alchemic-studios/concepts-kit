@@ -67,7 +67,7 @@ export const CONCEPTS_SITES: readonly ConceptsSiteMeta[] = [
     accentVar: "var(--accent-ai)",
     accentLight: "#7c3aed",
     accentDark: "#a78bfa",
-    status: "building",
+    status: "live",
     repo: "alchemicduncan/ai-concepts-dev",
   },
   {
