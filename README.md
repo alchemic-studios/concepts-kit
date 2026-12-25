@@ -2,6 +2,11 @@
 
 Shared brand identity, design tokens, UI chrome, and interactive curriculum primitives for the **Concepts** learning network (`concepts.run`).
 
+## Brand Hierarchy
+
+- **Alchemic Studios** (`alchemic-studios`) — Umbrella studio for **video games** and interactive projects.
+- **`concepts.run`** — The **root domain and platform** for educational content, visual-first guides, interactive browser labs, and notebooks (`aiconcepts.dev`, `agenticconcepts.dev`, `roboticsconcepts.dev`, etc.).
+
 ## Brand System
 
 Every site in the Concepts family shares the same clean, engineering-editorial visual language:

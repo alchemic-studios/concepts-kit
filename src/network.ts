@@ -18,6 +18,7 @@ export interface ConceptsSiteMeta {
 }
 
 export const CONCEPTS_BRAND = {
+  studioName: "Alchemic Studios",
   umbrellaName: "Concepts",
   umbrellaDomain: "concepts.run",
   umbrellaUrl: "https://concepts.run",
