@@ -3,6 +3,7 @@ export {
   CONCEPTS_SITES,
   CONCEPTS_SUBSITES,
   THEME_FOUC_SCRIPT,
+  WAJO_WIDGET,
   getConceptsSite,
   type ConceptsSiteId,
   type ConceptsSiteMeta,

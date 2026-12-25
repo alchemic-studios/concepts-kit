@@ -98,6 +98,11 @@ export function getConceptsSite(id: ConceptsSiteId): ConceptsSiteMeta {
   return match;
 }
 
+export const WAJO_WIDGET = {
+  src: "https://wajo.ai/widget/loader.js",
+  widgetId: "de166b2a-dfd6-4f95-94b6-8193a9bb8412",
+} as const;
+
 /**
  * Inline script to place in <head> before paint so saved light/dark preference
  * is applied to <meta name="color-scheme"> without FOUC.
