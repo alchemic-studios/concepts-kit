@@ -4,7 +4,7 @@ Shared brand identity, design tokens, UI chrome, and interactive curriculum prim
 
 ## Brand Hierarchy
 
-- **Alchemic Studios** (`alchemic-studios`) — Umbrella studio for **video games** and interactive projects.
+- **Alchemic Studios** (`alchemic-studios`) — Umbrella studio for **video games** (including *Gales of November* and *Parkbox*) and creative interactive projects.
 - **`concepts.run`** — The **root domain and platform** for educational content, visual-first guides, interactive browser labs, and notebooks (`aiconcepts.dev`, `agenticconcepts.dev`, `roboticsconcepts.dev`, etc.).
 
 ## Brand System
