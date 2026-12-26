@@ -108,4 +108,4 @@ export const WAJO_WIDGET = {
  * Inline script to place in <head> before paint so saved light/dark preference
  * is applied to <meta name="color-scheme"> without FOUC.
  */
-export const THEME_FOUC_SCRIPT = `try{var s=localStorage.getItem("color-scheme");var m=document.querySelector('meta[name="color-scheme"]');if(m)m.content=s==="light"||s==="dark"?s:"light dark";}catch(e){}`;
+export const THEME_FOUC_SCRIPT = `try{var s=localStorage.getItem("color-scheme");var v=s==="light"||s==="dark"?s:null;var m=document.querySelector('meta[name="color-scheme"]');if(m)m.content=v||"light dark";if(v)document.documentElement.dataset.theme=v;else delete document.documentElement.dataset.theme;}catch(e){}`;

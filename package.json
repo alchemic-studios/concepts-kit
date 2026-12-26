@@ -16,6 +16,10 @@
       "types": "./dist/content.d.ts",
       "default": "./dist/content.js"
     },
+    "./marimo": {
+      "types": "./dist/marimo.d.ts",
+      "default": "./dist/marimo.js"
+    },
     "./ui": {
       "types": "./dist/ui/index.d.ts",
       "default": "./dist/ui/index.js"
@@ -31,6 +35,7 @@
     "typecheck": "tsc -p tsconfig.json --noEmit"
   },
   "dependencies": {
+    "@marimo-team/mdx-marimo": "^0.0.5",
     "gray-matter": "^4.0.3"
   },
   "peerDependencies": {

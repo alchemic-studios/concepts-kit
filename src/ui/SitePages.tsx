@@ -12,6 +12,7 @@ import {
 } from "../network";
 import type { LinkComponentProps } from "./ConceptsHeader";
 import { ConceptsMark } from "./ConceptsMark";
+import { MarimoRuntime } from "./MarimoRuntime";
 
 function DefaultLink({ href, className, children }: LinkComponentProps) {
   return (
@@ -488,6 +489,7 @@ export function PostShellView({
       </header>
 
       <div className="prose-concepts mt-8">{children}</div>
+      <MarimoRuntime />
     </article>
   );
 }

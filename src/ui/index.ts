@@ -23,6 +23,13 @@ export {
   conceptsMdxComponents,
 } from "./MdxComponents";
 export {
+  MarimoEmbed,
+  MarimoSection,
+  type MarimoEmbedProps,
+  type MarimoSectionProps,
+} from "./MarimoComponents";
+export { MarimoRuntime } from "./MarimoRuntime";
+export {
   BlogIndexView,
   PostShellView,
   ResourcesView,

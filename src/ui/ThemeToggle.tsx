@@ -27,6 +27,11 @@ function applyMeta(value: "light" | "dark" | null) {
   if (meta) {
     meta.content = value ?? "light dark";
   }
+  if (value) {
+    document.documentElement.dataset.theme = value;
+  } else {
+    delete document.documentElement.dataset.theme;
+  }
 }
 
 export function ThemeToggle() {

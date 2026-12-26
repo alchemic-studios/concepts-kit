@@ -1,5 +1,6 @@
 import type { ReactNode } from "react";
 import type { SandboxRuntimeKind } from "../types";
+import { MarimoEmbed, MarimoSection } from "./MarimoComponents";
 import { QuickCheckCard } from "./QuickCheckCard";
 import { RuntimeBadge } from "./RuntimeBadge";
 
@@ -93,4 +94,6 @@ export const conceptsMdxComponents = {
   SandboxFrame,
   Figure,
   QuickCheck: QuickCheckCard,
+  MarimoSection,
+  MarimoEmbed,
 };
