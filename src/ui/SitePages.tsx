@@ -1,5 +1,5 @@
 import type { ComponentType, ReactNode } from "react";
-import { ArrowRight, ArrowUpRight, BookOpen, FileText, FolderTree } from "lucide-react";
+import { ArrowRight, ArrowUpRight, BookOpen, FileText } from "lucide-react";
 import type {
   ArticleMeta,
   ResourcesData,
@@ -68,16 +68,17 @@ function PostCard({
 export function SiteHomeView({
   site,
   posts,
-  subjects,
+  subjects: _subjects,
   resourceCount,
   LinkComponent = DefaultLink,
 }: {
   site: ConceptsSiteId;
   posts: readonly ArticleMeta[];
-  subjects: readonly SubjectNavNode[];
+  subjects?: readonly SubjectNavNode[];
   resourceCount: number;
   LinkComponent?: ComponentType<LinkComponentProps>;
 }) {
+  void _subjects;
   const meta = getConceptsSite(site);
   const recent = posts.slice(0, 6);
 
@@ -180,30 +181,6 @@ export function SiteHomeView({
         </section>
       )}
 
-      {/* Subjects discovered from MDX labels */}
-      {subjects.length > 0 && (
-        <section className="mx-auto max-w-6xl px-4 pt-14 sm:px-6">
-          <div className="flex items-center gap-2 font-mono text-xs font-semibold uppercase tracking-wider text-[var(--brand-accent)]">
-            <FolderTree className="h-3.5 w-3.5" aria-hidden="true" />
-            <span>Subjects</span>
-          </div>
-          <div className="mt-4 flex flex-wrap gap-2.5">
-            {subjects.map((subject) => (
-              <LinkComponent
-                key={subject.slug}
-                href={subject.href}
-                className="inline-flex items-center gap-2 rounded-full border border-[var(--border-subtle)] bg-[var(--surface-card)] px-3.5 py-1.5 text-xs font-medium text-[var(--ink-primary)] transition-colors hover:border-[var(--brand-accent)]"
-              >
-                <span>{subject.name}</span>
-                <span className="font-mono text-[11px] text-[var(--ink-muted)]">
-                  {subject.count}
-                </span>
-              </LinkComponent>
-            ))}
-          </div>
-        </section>
-      )}
-
       {/* Latest Blog Posts */}
       <section className="mx-auto max-w-6xl px-4 py-14 sm:px-6">
         <div className="flex items-end justify-between gap-4">
@@ -264,13 +241,14 @@ export function SiteHomeView({
 
 export function BlogIndexView({
   posts,
-  subjects,
+  subjects: _subjects,
   LinkComponent = DefaultLink,
 }: {
   posts: readonly ArticleMeta[];
-  subjects: readonly SubjectNavNode[];
+  subjects?: readonly SubjectNavNode[];
   LinkComponent?: ComponentType<LinkComponentProps>;
 }) {
+  void _subjects;
   return (
     <div>
       <section className="bg-engineering-grid border-b border-[var(--border-subtle)]">
@@ -284,21 +262,6 @@ export function BlogIndexView({
           <p className="mt-3 max-w-2xl text-base text-[var(--ink-secondary)]">
             Visual-first explainers, tutorials, and interactive MDX posts.
           </p>
-
-          {subjects.length > 0 && (
-            <div className="mt-6 flex flex-wrap gap-2">
-              {subjects.map((subject) => (
-                <LinkComponent
-                  key={subject.slug}
-                  href={subject.href}
-                  className="inline-flex items-center gap-1.5 rounded-full border border-[var(--border-subtle)] bg-[var(--surface-card)] px-3 py-1 font-mono text-xs text-[var(--ink-secondary)] transition-colors hover:border-[var(--brand-accent)] hover:text-[var(--ink-primary)]"
-                >
-                  <span>{subject.name}</span>
-                  <span className="text-[var(--ink-muted)]">{subject.count}</span>
-                </LinkComponent>
-              ))}
-            </div>
-          )}
         </div>
       </section>
 
