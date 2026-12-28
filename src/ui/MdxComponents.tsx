@@ -2,6 +2,7 @@ import type { ReactNode } from "react";
 import type { SandboxRuntimeKind } from "../types";
 import { MarimoEmbed, MarimoSection } from "./MarimoComponents";
 import { QuickCheckCard } from "./QuickCheckCard";
+import { RerunViewer } from "./RerunViewer";
 import { RuntimeBadge } from "./RuntimeBadge";
 
 const CALLOUT_STYLES = {
@@ -96,4 +97,5 @@ export const conceptsMdxComponents = {
   QuickCheck: QuickCheckCard,
   MarimoSection,
   MarimoEmbed,
+  RerunViewer,
 };

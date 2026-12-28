@@ -28,6 +28,7 @@ export type SandboxRuntimeKind =
   | "native-canvas"
   | "interactive-react"
   | "marimo"
+  | "rerun"
   | "threejs"
   | "mujoco-wasm"
   | "pyodide";
@@ -49,6 +50,10 @@ export const DEFAULT_RUNTIME_META: Record<SandboxRuntimeKind, RuntimeMeta> = {
   marimo: {
     shortLabel: "marimo",
     label: "marimo Python Notebook",
+  },
+  rerun: {
+    shortLabel: "Rerun",
+    label: "Rerun 3D & Timeline Viewer",
   },
   threejs: {
     shortLabel: "Three.js",

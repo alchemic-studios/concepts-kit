@@ -11,6 +11,8 @@ const RUNTIME_STYLES: Record<SandboxRuntimeKind, string> = {
     "border-teal-500/30 bg-teal-500/10 text-teal-800 dark:text-teal-300",
   marimo:
     "border-emerald-500/30 bg-emerald-500/10 text-emerald-700 dark:text-emerald-300",
+  rerun:
+    "border-cyan-500/30 bg-cyan-500/10 text-cyan-700 dark:text-cyan-300",
   threejs:
     "border-violet-500/30 bg-violet-500/10 text-violet-700 dark:text-violet-300",
   "mujoco-wasm":

@@ -28,6 +28,11 @@ export {
   type MarimoEmbedProps,
   type MarimoSectionProps,
 } from "./MarimoComponents";
+export {
+  RerunViewer,
+  type RerunPanelState,
+  type RerunViewerProps,
+} from "./RerunViewer";
 export { MarimoRuntime } from "./MarimoRuntime";
 export {
   BlogIndexView,
