@@ -33,6 +33,48 @@ export {
   type AgentContentContainerProps,
 } from "./AgentContentContainer";
 export {
+  AgentTrace,
+  type AgentTraceProps,
+  type AgentTraceStep,
+  type AgentTraceStepKind,
+} from "./AgentTrace";
+export {
+  CodeBlock,
+  MdxPre,
+  type CodeBlockProps,
+} from "./CodeBlock";
+export {
+  Compare,
+  ComparePane,
+  DeepDive,
+  Derivation,
+  MetricCard,
+  MetricGrid,
+  PaperCard,
+  ShortEmbed,
+  VideoClip,
+  type ComparePaneData,
+  type ComparePaneProps,
+  type CompareProps,
+  type DerivationProps,
+  type MetricItem,
+  type MetricGridProps,
+  type MetricTone,
+  type PaperCardProps,
+  type VideoClipProps,
+} from "./EditorialComponents";
+export {
+  MermaidDiagram,
+  type MermaidDiagramProps,
+} from "./MermaidDiagram";
+export {
+  Tab,
+  Tabs,
+  type TabItem,
+  type TabProps,
+  type TabsProps,
+} from "./Tabs";
+export {
   RerunViewer,
   type RerunAutoLoadMode,
   type RerunPanelState,

@@ -41,7 +41,8 @@
   "dependencies": {
     "@marimo-team/mdx-marimo": "^0.0.5",
     "@rerun-io/web-viewer": "^0.47.0",
-    "gray-matter": "^4.0.3"
+    "gray-matter": "^4.0.3",
+    "mermaid": "^11.17.2"
   },
   "peerDependencies": {
     "lucide-react": ">=0.400.0",

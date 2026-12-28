@@ -300,6 +300,192 @@ export function mdxToAgentMarkdown(
     return `\n${lines.join("\n")}\n`;
   });
 
+  // <CodeBlock filename="..." language="..." code="..." /> or <CodeBlock ...>...</CodeBlock>
+  out = out.replace(
+    /<CodeBlock\b([\s\S]*?)(?:\/>|>([\s\S]*?)<\/CodeBlock>)/g,
+    (_, attrs: string, inner?: string) => {
+      const filename = extractAttr(attrs, "filename");
+      const lang = extractAttr(attrs, "language") ?? "";
+      const caption = extractAttr(attrs, "caption");
+      const codeProp = extractAttr(attrs, "code");
+      const header = filename ? `**File:** \`${filename}\`\n\n` : "";
+      const body = codeProp
+        ? `\`\`\`${lang}\n${unescapeJsString(codeProp)}\n\`\`\``
+        : (inner ?? "").trim();
+      const footer = caption ? `\n\n*${caption}*` : "";
+      return `\n${header}${body}${footer}\n`;
+    }
+  );
+
+  // <Derivation / DeepDive title="...">...</Derivation>
+  out = out.replace(
+    /<(Derivation|DeepDive)\b([\s\S]*?)>([\s\S]*?)<\/\1>/g,
+    (_, tag: string, attrs: string, inner: string) => {
+      const title = extractAttr(attrs, "title") ?? tag;
+      const badge = extractAttr(attrs, "badge") ?? tag;
+      return `\n### ${badge}: ${title}\n\n${inner.trim()}\n`;
+    }
+  );
+
+  // <PaperCard ... />
+  out = out.replace(/<PaperCard\b([\s\S]*?)\/>/g, (_, attrs: string) => {
+    const title = extractAttr(attrs, "title") ?? "Paper";
+    const authors = extractAttr(attrs, "authors");
+    const year = extractAttr(attrs, "year") ?? /\byear\s*=\s*\{\s*(\d+)\s*\}/.exec(attrs)?.[1];
+    const venue = extractAttr(attrs, "venue");
+    const url = extractAttr(attrs, "url");
+    const codeUrl = extractAttr(attrs, "codeUrl");
+    const takeaway = extractAttr(attrs, "takeaway");
+    const linkTitle = url ? `[${title}](${url})` : title;
+    const meta = [authors, year, venue].filter(Boolean).join(" · ");
+    const lines = [`> **Paper:** ${linkTitle}${meta ? ` (${meta})` : ""}`];
+    if (takeaway) lines.push(`> ${takeaway}`);
+    if (codeUrl) lines.push(`> Code: ${codeUrl}`);
+    return `\n${lines.join("\n")}\n`;
+  });
+
+  // <MetricCard ... /> (when used as children inside <MetricGrid>)
+  out = out.replace(/<MetricCard\b([\s\S]*?)\/>/g, (_, attrs: string) => {
+    const label = extractAttr(attrs, "label") ?? "Metric";
+    const value = extractAttr(attrs, "value") ?? "";
+    const detail = extractAttr(attrs, "detail");
+    return `- **${label}:** \`${value}\`${detail ? ` — ${detail}` : ""}`;
+  });
+
+  // <MetricGrid ...>...</MetricGrid> or self-closing <MetricGrid items={[...]} />
+  out = out.replace(
+    /<MetricGrid\b([\s\S]*?)(?:\/>|>([\s\S]*?)<\/MetricGrid>)/g,
+    (_, attrs: string, inner?: string) => {
+      const title = extractAttr(attrs, "title");
+      const caption = extractAttr(attrs, "caption");
+      const lines: string[] = [];
+      if (title) lines.push(`### ${title}`, "");
+      if (inner && inner.trim()) {
+        lines.push(inner.trim());
+      } else {
+        for (const m of attrs.matchAll(
+          /label\s*:\s*(?:"([^"]*)"|'([^']*)')[\s\S]*?value\s*:\s*(?:"([^"]*)"|'([^']*)')(?:[\s\S]*?detail\s*:\s*(?:"([^"]*)"|'([^']*)'))?/g
+        )) {
+          const l = m[1] ?? m[2] ?? "";
+          const v = m[3] ?? m[4] ?? "";
+          const d = m[5] ?? m[6];
+          lines.push(`- **${l}:** \`${v}\`${d ? ` — ${d}` : ""}`);
+        }
+      }
+      if (caption) lines.push("", `*${caption}*`);
+      return `\n${lines.join("\n")}\n`;
+    }
+  );
+
+  // <ComparePane ...>...</ComparePane> or self-closing
+  out = out.replace(
+    /<ComparePane\b([\s\S]*?)(?:\/>|>([\s\S]*?)<\/ComparePane>)/g,
+    (_, attrs: string, inner?: string) => {
+      const title = extractAttr(attrs, "title") ?? "Option";
+      const badge = extractAttr(attrs, "badge");
+      const summary = extractAttr(attrs, "summary");
+      const lines = [`#### ${title}${badge ? ` (${badge})` : ""}`];
+      if (summary) lines.push("", summary);
+      const prosMatch = /pros\s*=\s*\{\s*\[([\s\S]*?)\]\s*\}/.exec(attrs);
+      if (prosMatch) {
+        for (const m of prosMatch[1].matchAll(/"([^"]*)"|'([^']*)'/g)) {
+          lines.push(`- **Pro:** ${unescapeJsString(m[1] ?? m[2] ?? "")}`);
+        }
+      }
+      const consMatch = /cons\s*=\s*\{\s*\[([\s\S]*?)\]\s*\}/.exec(attrs);
+      if (consMatch) {
+        for (const m of consMatch[1].matchAll(/"([^"]*)"|'([^']*)'/g)) {
+          lines.push(`- **Con:** ${unescapeJsString(m[1] ?? m[2] ?? "")}`);
+        }
+      }
+      if (inner && inner.trim()) lines.push("", inner.trim());
+      return `\n${lines.join("\n")}\n`;
+    }
+  );
+
+  // <Compare ...>...</Compare>
+  out = out.replace(
+    /<Compare\b([\s\S]*?)(?:\/>|>([\s\S]*?)<\/Compare>)/g,
+    (_, attrs: string, inner?: string) => {
+      const title = extractAttr(attrs, "title");
+      const caption = extractAttr(attrs, "caption");
+      const lines: string[] = [];
+      if (title) lines.push(`### ${title}`);
+      if (inner && inner.trim()) lines.push(inner.trim());
+      if (caption) lines.push("", `*${caption}*`);
+      return `\n${lines.join("\n")}\n`;
+    }
+  );
+
+  // <Tab label="...">...</Tab> and <Tabs ...>...</Tabs>
+  out = out.replace(
+    /<Tab\b([\s\S]*?)>([\s\S]*?)<\/Tab>/g,
+    (_, attrs: string, inner: string) => {
+      const label = extractAttr(attrs, "label") ?? "Tab";
+      return `\n#### ${label}\n\n${inner.trim()}\n`;
+    }
+  );
+  out = out.replace(
+    /<Tabs\b([\s\S]*?)>([\s\S]*?)<\/Tabs>/g,
+    (_, attrs: string, inner: string) => {
+      const title = extractAttr(attrs, "title");
+      return title ? `\n### ${title}\n${inner.trim()}\n` : `\n${inner.trim()}\n`;
+    }
+  );
+
+  // <Mermaid / FlowDiagram chart="..." />
+  out = out.replace(
+    /<(Mermaid|FlowDiagram)\b([\s\S]*?)\/>/g,
+    (_, _tag: string, attrs: string) => {
+      const title = extractAttr(attrs, "title");
+      const caption = extractAttr(attrs, "caption");
+      const chart = extractAttr(attrs, "chart");
+      if (!chart) return "";
+      const lines: string[] = [];
+      if (title) lines.push(`### ${title}`, "");
+      lines.push("```mermaid", unescapeJsString(chart), "```");
+      if (caption) lines.push("", `*${caption}*`);
+      return `\n${lines.join("\n")}\n`;
+    }
+  );
+
+  // <AgentTrace title="..." steps={[...]} />
+  out = out.replace(/<AgentTrace\b([\s\S]*?)\/>/g, (_, attrs: string) => {
+    const title = extractAttr(attrs, "title") ?? "Agent Execution Trace";
+    const description = extractAttr(attrs, "description");
+    const caption = extractAttr(attrs, "caption");
+    const lines = [`### ${title}`];
+    if (description) lines.push("", `*${description}*`);
+    const stepMatches = attrs.matchAll(
+      /kind\s*:\s*(?:"([^"]*)"|'([^']*)')[\s\S]*?(?:toolName\s*:\s*(?:"([^"]*)"|'([^']*)')[\s\S]*?)?content\s*:\s*(?:"([^"]*)"|'([^']*)')/g
+    );
+    let idx = 1;
+    for (const m of stepMatches) {
+      const kind = (m[1] ?? m[2] ?? "step").toUpperCase();
+      const tool = m[3] ?? m[4];
+      const content = unescapeJsString(m[5] ?? m[6] ?? "");
+      lines.push(
+        `${idx}. **${kind}${tool ? ` (\`${tool}\`)` : ""}:** ${content}`
+      );
+      idx++;
+    }
+    if (caption) lines.push("", `*${caption}*`);
+    return `\n${lines.join("\n")}\n`;
+  });
+
+  // <VideoClip / ShortEmbed src="..." />
+  out = out.replace(
+    /<(VideoClip|ShortEmbed)\b([\s\S]*?)\/>/g,
+    (_, tag: string, attrs: string) => {
+      const title = extractAttr(attrs, "title") ?? (tag === "ShortEmbed" ? "Video Short" : "Video Clip");
+      const src = extractAttr(attrs, "src");
+      const caption = extractAttr(attrs, "caption");
+      const lines = [`> **[${title}]**${src ? ` — ${resolveAssetUrl(src, baseUrl)}` : ""}`];
+      if (caption) lines.push(`> *${caption}*`);
+      return `\n${lines.join("\n")}\n`;
+    }
+  );
+
   // Clean up excessive blank lines
   return out.replace(/\n{3,}/g, "\n\n").trim();
 }

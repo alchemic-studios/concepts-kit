@@ -1,9 +1,24 @@
 import type { ReactNode } from "react";
 import type { SandboxRuntimeKind } from "../types";
+import { AgentTrace } from "./AgentTrace";
+import { CodeBlock, MdxPre } from "./CodeBlock";
+import {
+  Compare,
+  ComparePane,
+  DeepDive,
+  Derivation,
+  MetricCard,
+  MetricGrid,
+  PaperCard,
+  ShortEmbed,
+  VideoClip,
+} from "./EditorialComponents";
 import { MarimoEmbed, MarimoSection } from "./MarimoComponents";
+import { MermaidDiagram } from "./MermaidDiagram";
 import { QuickCheckCard } from "./QuickCheckCard";
 import { RerunViewer } from "./RerunViewer";
 import { RuntimeBadge } from "./RuntimeBadge";
+import { Tab, Tabs } from "./Tabs";
 
 const CALLOUT_STYLES = {
   note: "border-[var(--brand-accent)]/35 bg-[var(--brand-accent-soft)]",
@@ -91,6 +106,7 @@ export function Figure({
  * `{ ...conceptsMdxComponents, MyCustomSandbox }`
  */
 export const conceptsMdxComponents = {
+  pre: MdxPre,
   Callout,
   SandboxFrame,
   Figure,
@@ -98,4 +114,19 @@ export const conceptsMdxComponents = {
   MarimoSection,
   MarimoEmbed,
   RerunViewer,
+  CodeBlock,
+  Derivation,
+  DeepDive,
+  PaperCard,
+  MetricGrid,
+  MetricCard,
+  Compare,
+  ComparePane,
+  Tabs,
+  Tab,
+  Mermaid: MermaidDiagram,
+  FlowDiagram: MermaidDiagram,
+  AgentTrace,
+  VideoClip,
+  ShortEmbed,
 };
