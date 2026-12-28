@@ -24,9 +24,9 @@ export function MarimoSection({
   children,
 }: MarimoSectionProps) {
   return (
-    <section className="concepts-marimo-section my-8 overflow-hidden rounded-2xl border border-[var(--border-subtle)] bg-[var(--surface-card)] shadow-xs">
-      <div className="flex flex-wrap items-start justify-between gap-3 border-b border-[var(--border-subtle)] bg-[var(--surface-subtle)]/55 px-5 py-4 sm:px-6">
-        <div className="space-y-1">
+    <section className="concepts-marimo-section my-6 overflow-hidden rounded-2xl border border-[var(--border-subtle)] bg-[var(--surface-card)] shadow-xs sm:my-8">
+      <div className="flex flex-wrap items-start justify-between gap-2.5 border-b border-[var(--border-subtle)] bg-[var(--surface-subtle)]/55 px-4 py-3 sm:gap-3 sm:px-6 sm:py-4">
+        <div className="min-w-0 flex-1 space-y-1">
           <h3 className="m-0 text-sm font-semibold text-[var(--ink-primary)] sm:text-base">
             {title}
           </h3>
@@ -38,7 +38,7 @@ export function MarimoSection({
         </div>
         <RuntimeBadge runtime="marimo" live={live} />
       </div>
-      <div className="space-y-4 p-5 sm:p-6">{children}</div>
+      <div className="space-y-4 p-4 sm:p-6">{children}</div>
     </section>
   );
 }
@@ -71,8 +71,8 @@ export function MarimoEmbed({
   const resolvedHeight = typeof height === "number" ? `${height}px` : height;
 
   return (
-    <section className="my-8 overflow-hidden rounded-2xl border border-[var(--border-subtle)] bg-[var(--surface-card)] shadow-xs">
-      <div className="flex flex-wrap items-start justify-between gap-3 border-b border-[var(--border-subtle)] bg-[var(--surface-subtle)]/55 px-5 py-4 sm:px-6">
+    <section className="my-6 overflow-hidden rounded-2xl border border-[var(--border-subtle)] bg-[var(--surface-card)] shadow-xs sm:my-8">
+      <div className="flex flex-wrap items-start justify-between gap-2.5 border-b border-[var(--border-subtle)] bg-[var(--surface-subtle)]/55 px-4 py-3 sm:gap-3 sm:px-6 sm:py-4">
         <div className="space-y-1">
           <h3 className="m-0 text-sm font-semibold text-[var(--ink-primary)] sm:text-base">
             {title}

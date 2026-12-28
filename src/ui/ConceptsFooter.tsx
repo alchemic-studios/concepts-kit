@@ -82,16 +82,44 @@ export function ConceptsFooter({
           </div>
         </div>
 
-        <div className="mt-10 flex flex-col justify-between gap-2 border-t border-[var(--border-subtle)] pt-6 text-xs text-[var(--ink-muted)] sm:flex-row">
-          <p>
-            {currentSite.name} · Part of{" "}
-            <a
-              href={CONCEPTS_BRAND.umbrellaUrl}
-              className="underline decoration-[var(--border-strong)] underline-offset-2 hover:text-[var(--ink-primary)]"
-            >
-              {CONCEPTS_BRAND.umbrellaDomain}
-            </a>
-          </p>
+        <div className="mt-10 flex flex-col justify-between gap-3 border-t border-[var(--border-subtle)] pt-6 text-xs text-[var(--ink-muted)] sm:flex-row sm:items-center">
+          <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
+            <p>
+              {currentSite.name} · Part of{" "}
+              <a
+                href={CONCEPTS_BRAND.umbrellaUrl}
+                className="underline decoration-[var(--border-strong)] underline-offset-2 hover:text-[var(--ink-primary)]"
+              >
+                {CONCEPTS_BRAND.umbrellaDomain}
+              </a>
+            </p>
+            <span aria-hidden="true" className="hidden sm:inline">
+              ·
+            </span>
+            <p className="font-mono text-[11px]">
+              Agents:{" "}
+              <a
+                href="/llms.txt"
+                className="underline decoration-[var(--border-strong)] underline-offset-2 hover:text-[var(--brand-accent)]"
+              >
+                llms.txt
+              </a>
+              {" · "}
+              <a
+                href="/llms-full.txt"
+                className="underline decoration-[var(--border-strong)] underline-offset-2 hover:text-[var(--brand-accent)]"
+              >
+                llms-full.txt
+              </a>
+              {" · "}
+              <a
+                href="/agent/index.json"
+                className="underline decoration-[var(--border-strong)] underline-offset-2 hover:text-[var(--brand-accent)]"
+              >
+                index.json
+              </a>
+            </p>
+          </div>
           <p>{footnote ?? CONCEPTS_BRAND.motto}</p>
         </div>
       </div>

@@ -71,6 +71,8 @@
 html {
   background-color: var(--surface-page);
   color: var(--ink-primary);
+  overflow-x: clip;
+  -webkit-text-size-adjust: 100%;
 }
 
 body {
@@ -78,6 +80,8 @@ body {
   color: var(--ink-primary);
   font-family: var(--font-geist-sans), system-ui, -apple-system, sans-serif;
   accent-color: var(--brand-accent);
+  overflow-x: clip;
+  -webkit-tap-highlight-color: transparent;
 }
 
 /* Subtle engineering dot-grid background utility */
@@ -362,6 +366,57 @@ body {
   border: 0;
   border-top: 1px solid var(--border-subtle);
   margin: 2rem 0;
+}
+
+.prose-concepts table {
+  display: block;
+  width: 100%;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+  border-collapse: collapse;
+  font-size: 0.9rem;
+}
+
+.prose-concepts th,
+.prose-concepts td {
+  border-bottom: 1px solid var(--border-subtle);
+  padding: 0.55rem 0.75rem;
+  text-align: left;
+  vertical-align: top;
+}
+
+.prose-concepts th {
+  color: var(--ink-primary);
+  font-weight: 600;
+}
+
+.prose-concepts img,
+.prose-concepts svg,
+.prose-concepts video {
+  max-width: 100%;
+}
+
+/* Mobile reading & touch ergonomics (< 640px) */
+@media (max-width: 639px) {
+  .prose-concepts {
+    font-size: 0.96875rem;
+    line-height: 1.7;
+  }
+
+  .prose-concepts h2 {
+    margin-top: 1.75rem;
+    font-size: 1.25rem;
+  }
+
+  .prose-concepts h3 {
+    margin-top: 1.35rem;
+    font-size: 1.0625rem;
+  }
+
+  .prose-concepts pre {
+    padding: 0.85rem 0.95rem;
+    font-size: 0.8rem;
+  }
 }
 
 /* ==========================================================================

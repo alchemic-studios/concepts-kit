@@ -29,7 +29,12 @@ export {
   type MarimoSectionProps,
 } from "./MarimoComponents";
 export {
+  AgentContentContainer,
+  type AgentContentContainerProps,
+} from "./AgentContentContainer";
+export {
   RerunViewer,
+  type RerunAutoLoadMode,
   type RerunPanelState,
   type RerunViewerProps,
 } from "./RerunViewer";

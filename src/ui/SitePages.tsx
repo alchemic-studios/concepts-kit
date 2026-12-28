@@ -1,6 +1,8 @@
 import type { ComponentType, ReactNode } from "react";
 import { ArrowRight, ArrowUpRight, BookOpen, FileText } from "lucide-react";
+import { buildAgentPostMarkdown } from "../agent";
 import type {
+  ArticleDocument,
   ArticleMeta,
   ResourcesData,
   SubjectNavNode,
@@ -10,6 +12,7 @@ import {
   getConceptsSite,
   type ConceptsSiteId,
 } from "../network";
+import { AgentContentContainer } from "./AgentContentContainer";
 import type { LinkComponentProps } from "./ConceptsHeader";
 import { ConceptsMark } from "./ConceptsMark";
 import { MarimoRuntime } from "./MarimoRuntime";
@@ -32,7 +35,7 @@ function PostCard({
   return (
     <LinkComponent
       href={`/blog/${post.slug}`}
-      className="group flex flex-col justify-between rounded-2xl border border-[var(--border-subtle)] bg-[var(--surface-card)] p-6 shadow-xs transition-all hover:border-[var(--border-strong)] hover:shadow-sm"
+      className="group flex flex-col justify-between rounded-2xl border border-[var(--border-subtle)] bg-[var(--surface-card)] p-5 shadow-xs transition-all hover:border-[var(--border-strong)] hover:shadow-sm sm:p-6"
     >
       <div className="space-y-3">
         <div className="flex flex-wrap items-center gap-2">
@@ -86,8 +89,8 @@ export function SiteHomeView({
     <div>
       {/* Hero */}
       <section className="bg-engineering-grid border-b border-[var(--border-subtle)]">
-        <div className="mx-auto max-w-6xl px-4 py-20 sm:px-6 sm:py-24">
-          <div className="max-w-3xl space-y-5">
+        <div className="mx-auto max-w-6xl px-4 py-12 sm:px-6 sm:py-24">
+          <div className="max-w-3xl space-y-4 sm:space-y-5">
             <div className="inline-flex items-center gap-2 rounded-full border border-[var(--border-subtle)] bg-[var(--surface-card)] px-3 py-1 font-mono text-xs text-[var(--ink-secondary)] shadow-xs">
               <span
                 aria-hidden="true"
@@ -99,18 +102,18 @@ export function SiteHomeView({
               </span>
             </div>
 
-            <h1 className="text-4xl font-semibold tracking-tight text-[var(--ink-primary)] sm:text-5xl">
+            <h1 className="text-3xl font-semibold tracking-tight text-[var(--ink-primary)] sm:text-5xl">
               {meta.name}
             </h1>
 
-            <p className="text-lg leading-relaxed text-[var(--ink-secondary)]">
+            <p className="text-base leading-relaxed text-[var(--ink-secondary)] sm:text-lg">
               {meta.description}
             </p>
 
             <div className="flex flex-wrap items-center gap-3 pt-2">
               <LinkComponent
                 href="/blog"
-                className="inline-flex items-center gap-2 rounded-lg bg-[var(--brand-accent)] px-4 py-2.5 text-sm font-medium text-white shadow-xs transition-opacity hover:opacity-90"
+                className="inline-flex min-h-11 items-center gap-2 rounded-lg bg-[var(--brand-accent)] px-4 py-2.5 text-sm font-medium text-white shadow-xs transition-opacity hover:opacity-90"
               >
                 <FileText className="h-4 w-4" aria-hidden="true" />
                 <span>Read Blog</span>
@@ -118,7 +121,7 @@ export function SiteHomeView({
               </LinkComponent>
               <LinkComponent
                 href="/resources"
-                className="inline-flex items-center gap-2 rounded-lg border border-[var(--border-subtle)] bg-[var(--surface-card)] px-4 py-2.5 text-sm font-medium text-[var(--ink-primary)] transition-colors hover:border-[var(--border-strong)]"
+                className="inline-flex min-h-11 items-center gap-2 rounded-lg border border-[var(--border-subtle)] bg-[var(--surface-card)] px-4 py-2.5 text-sm font-medium text-[var(--ink-primary)] transition-colors hover:border-[var(--border-strong)]"
               >
                 <BookOpen className="h-4 w-4" aria-hidden="true" />
                 <span>
@@ -386,23 +389,70 @@ export function SubjectIndexView({
 
 export function PostShellView({
   post,
+  site,
+  siteUrl,
+  agentMarkdown,
   children,
   LinkComponent = DefaultLink,
 }: {
-  post: ArticleMeta;
+  post: ArticleMeta | ArticleDocument;
+  site?: ConceptsSiteId;
+  siteUrl?: string;
+  agentMarkdown?: string;
   children: ReactNode;
   LinkComponent?: ComponentType<LinkComponentProps>;
 }) {
+  const siteId: ConceptsSiteId = site ?? "hub";
+  const resolvedSiteUrl = (siteUrl ?? getConceptsSite(siteId).url).replace(
+    /\/+$/,
+    ""
+  );
+  const markdownHref = `/agent/posts/${post.slug}.md`;
+  const computedAgentMarkdown =
+    agentMarkdown ??
+    ("content" in post && typeof post.content === "string"
+      ? buildAgentPostMarkdown(siteId, resolvedSiteUrl, post)
+      : undefined);
+
+  const jsonLd = {
+    "@context": "https://schema.org",
+    "@type": "TechArticle",
+    headline: post.title,
+    description: post.description,
+    datePublished: post.date || undefined,
+    dateModified: post.updated || post.date || undefined,
+    author: post.author
+      ? { "@type": "Person", name: post.author }
+      : undefined,
+    url: `${resolvedSiteUrl}/blog/${post.slug}/`,
+    keywords: [
+      ...post.labels.map((l) =>
+        l.sublabel ? `${l.label}/${l.sublabel}` : l.label
+      ),
+      ...post.tags,
+    ],
+    encoding: {
+      "@type": "MediaObject",
+      encodingFormat: "text/markdown",
+      contentUrl: `${resolvedSiteUrl}${markdownHref}`,
+    },
+  };
+
   return (
-    <article className="mx-auto max-w-3xl px-4 py-12 sm:px-6">
+    <article className="mx-auto max-w-3xl px-4 py-8 sm:px-6 sm:py-12">
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
+      />
+
       <LinkComponent
         href="/blog"
-        className="inline-flex items-center gap-1.5 font-mono text-xs text-[var(--ink-muted)] transition-colors hover:text-[var(--brand-accent)]"
+        className="inline-flex min-h-9 items-center gap-1.5 font-mono text-xs text-[var(--ink-muted)] transition-colors hover:text-[var(--brand-accent)]"
       >
         <span>←</span> Back to Blog
       </LinkComponent>
 
-      <header className="mt-6 space-y-4 border-b border-[var(--border-subtle)] pb-8">
+      <header className="mt-4 space-y-3.5 border-b border-[var(--border-subtle)] pb-6 sm:mt-6 sm:space-y-4 sm:pb-8">
         {post.labels.length > 0 && (
           <div className="flex flex-wrap gap-2">
             {post.labels.map((item) => (
@@ -428,17 +478,17 @@ export function PostShellView({
           </div>
         )}
 
-        <h1 className="text-3xl font-semibold tracking-tight text-[var(--ink-primary)] sm:text-4xl">
+        <h1 className="text-2xl font-semibold tracking-tight text-[var(--ink-primary)] sm:text-4xl">
           {post.title}
         </h1>
 
         {post.description && (
-          <p className="text-base leading-relaxed text-[var(--ink-secondary)]">
+          <p className="text-sm leading-relaxed text-[var(--ink-secondary)] sm:text-base">
             {post.description}
           </p>
         )}
 
-        <div className="flex flex-wrap items-center gap-3 font-mono text-xs text-[var(--ink-muted)]">
+        <div className="flex flex-wrap items-center gap-2.5 font-mono text-xs text-[var(--ink-muted)] sm:gap-3">
           {post.date && <span>{post.date}</span>}
           {post.author && (
             <>
@@ -451,7 +501,16 @@ export function PostShellView({
         </div>
       </header>
 
-      <div className="prose-concepts mt-8">{children}</div>
+      {computedAgentMarkdown ? (
+        <AgentContentContainer
+          agentMarkdown={computedAgentMarkdown}
+          markdownHref={markdownHref}
+        >
+          {children}
+        </AgentContentContainer>
+      ) : (
+        <div className="prose-concepts mt-8">{children}</div>
+      )}
       <MarimoRuntime />
     </article>
   );

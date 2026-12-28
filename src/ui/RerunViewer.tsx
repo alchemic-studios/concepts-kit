@@ -5,6 +5,7 @@ import { ArrowUpRight, Box, Maximize2, Minimize2, Play } from "lucide-react";
 import { RuntimeBadge } from "./RuntimeBadge";
 
 export type RerunPanelState = "hidden" | "collapsed" | "expanded";
+export type RerunAutoLoadMode = boolean | "visible";
 
 export interface RerunViewerProps {
   /**
@@ -23,8 +24,18 @@ export interface RerunViewerProps {
   description?: string;
   /** Optional editorial caption rendered beneath the viewport. */
   caption?: string;
-  /** Viewer height in pixels or any valid CSS length (defaults to 560). */
+  /** Desktop viewer height in pixels or any valid CSS length (defaults to 560). */
   height?: number | string;
+  /** Mobile (`< 640px`) viewer height in pixels or CSS length (defaults to 380). */
+  mobileHeight?: number | string;
+  /**
+   * Controls when the WebAssembly viewer boots automatically:
+   * - `"visible"` *(default)*: Auto-loads via `IntersectionObserver` as soon as
+   *   the card scrolls near the viewport (zero click required, no above-the-fold stall).
+   * - `true`: Auto-loads immediately on mount even if far below the fold.
+   * - `false`: Waits for a click on "Load Rerun WASM Viewer".
+   */
+  autoLoad?: RerunAutoLoadMode;
   /**
    * Color theme passed to the Rerun WASM viewer.
    * `"auto"` (default) syncs with the site's light/dark theme toggle.
@@ -32,9 +43,9 @@ export interface RerunViewerProps {
   theme?: "auto" | "light" | "dark";
   /** Initial state of Rerun's top bar (`"hidden" | "collapsed" | "expanded"`). */
   topPanel?: RerunPanelState;
-  /** Initial state of Rerun's left blueprint panel (defaults to `"collapsed"`). */
+  /** Initial state of Rerun's left blueprint panel (defaults to `"collapsed"` on desktop, `"hidden"` on mobile). */
   blueprintPanel?: RerunPanelState;
-  /** Initial state of Rerun's right selection panel (defaults to `"collapsed"`). */
+  /** Initial state of Rerun's right selection panel (defaults to `"collapsed"` on desktop, `"hidden"` on mobile). */
   selectionPanel?: RerunPanelState;
   /** Initial state of Rerun's bottom timeline panel. */
   timePanel?: RerunPanelState;
@@ -50,9 +61,8 @@ export interface RerunViewerProps {
    */
   wasmBaseUrl?: string;
   /**
-   * When `true`, renders a lightweight placeholder card until the reader clicks
-   * to start the WebAssembly viewer. Recommended when embedding multiple heavy
-   * recordings on a single page. Defaults to `false`.
+   * Legacy alias for `autoLoad={false}` — when `true`, waits for a click
+   * before booting the WebAssembly viewer.
    */
   deferLoad?: boolean;
   /**
@@ -115,7 +125,8 @@ function buildStandaloneRerunUrl(
 /**
  * Editorial MDX component that mounts Rerun's native WebAssembly Web Viewer
  * (`@rerun-io/web-viewer`) directly onto a WebGPU/WebGL `<canvas>` inside a
- * Concepts card — no cross-origin iframe required.
+ * Concepts card — with viewport auto-loading (`autoLoad="visible"`), mobile-first
+ * sizing/panel collapse, and zero cross-origin iframe overhead.
  */
 export function RerunViewer({
   src,
@@ -125,6 +136,8 @@ export function RerunViewer({
   description,
   caption,
   height = 560,
+  mobileHeight = 380,
+  autoLoad,
   theme = "auto",
   topPanel,
   blueprintPanel = "collapsed",
@@ -138,11 +151,15 @@ export function RerunViewer({
   openUrl,
   allowFullscreen = true,
 }: RerunViewerProps) {
+  const effectiveAutoLoad: RerunAutoLoadMode =
+    autoLoad !== undefined ? autoLoad : deferLoad ? false : "visible";
+
   const cardRef = useRef<HTMLElement>(null);
   const containerRef = useRef<HTMLDivElement>(null);
   const [origin, setOrigin] = useState<string>("");
   const [mounted, setMounted] = useState(false);
-  const [activated, setActivated] = useState(!deferLoad);
+  const [isMobile, setIsMobile] = useState(false);
+  const [activated, setActivated] = useState(effectiveAutoLoad === true);
   const [viewerReady, setViewerReady] = useState(false);
   const [viewerError, setViewerError] = useState<string | null>(null);
   const [expanded, setExpanded] = useState(false);
@@ -154,9 +171,16 @@ export function RerunViewer({
     setMounted(true);
     setOrigin(window.location.origin);
 
+    const mobileMedia = window.matchMedia("(max-width: 639px)");
+    const syncMobile = () => setIsMobile(mobileMedia.matches);
+    syncMobile();
+    mobileMedia.addEventListener("change", syncMobile);
+
     if (theme !== "auto") {
       setResolvedTheme(theme);
-      return;
+      return () => {
+        mobileMedia.removeEventListener("change", syncMobile);
+      };
     }
 
     const syncTheme = () => setResolvedTheme(resolveDocumentTheme());
@@ -168,14 +192,44 @@ export function RerunViewer({
       attributeFilter: ["data-theme"],
     });
 
-    const media = window.matchMedia("(prefers-color-scheme: dark)");
-    media.addEventListener("change", syncTheme);
+    const colorMedia = window.matchMedia("(prefers-color-scheme: dark)");
+    colorMedia.addEventListener("change", syncTheme);
 
     return () => {
+      mobileMedia.removeEventListener("change", syncMobile);
       observer.disconnect();
-      media.removeEventListener("change", syncTheme);
+      colorMedia.removeEventListener("change", syncTheme);
     };
   }, [theme]);
+
+  // Auto-load when scrolling near the viewport (`autoLoad="visible"`)
+  useEffect(() => {
+    if (!mounted || activated) return;
+    if (effectiveAutoLoad === true) {
+      setActivated(true);
+      return;
+    }
+    if (effectiveAutoLoad !== "visible") return;
+
+    const target = cardRef.current;
+    if (!target || typeof IntersectionObserver === "undefined") {
+      setActivated(true);
+      return;
+    }
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        if (entries.some((entry) => entry.isIntersecting)) {
+          setActivated(true);
+          observer.disconnect();
+        }
+      },
+      { rootMargin: "320px 0px", threshold: 0.01 }
+    );
+
+    observer.observe(target);
+    return () => observer.disconnect();
+  }, [mounted, activated, effectiveAutoLoad]);
 
   useEffect(() => {
     if (!expanded) return;
@@ -208,6 +262,15 @@ export function RerunViewer({
 
   const sourcesKey = useMemo(() => resolvedSources.join("|"), [resolvedSources]);
 
+  const effectiveTopPanel: RerunPanelState | undefined =
+    topPanel ?? (isMobile && !expanded ? "collapsed" : undefined);
+  const effectiveBlueprintPanel: RerunPanelState =
+    isMobile && !expanded ? "hidden" : blueprintPanel;
+  const effectiveSelectionPanel: RerunPanelState =
+    isMobile && !expanded ? "hidden" : selectionPanel;
+  const effectiveTimePanel: RerunPanelState | undefined =
+    timePanel ?? (isMobile && !expanded ? "collapsed" : undefined);
+
   useEffect(() => {
     if (!mounted || !activated || resolvedSources.length === 0) return;
     const container = containerRef.current;
@@ -223,10 +286,14 @@ export function RerunViewer({
     const panelStateOverrides: Partial<
       Record<"top" | "blueprint" | "selection" | "time", RerunPanelState>
     > = {};
-    if (topPanel) panelStateOverrides.top = topPanel;
-    if (blueprintPanel) panelStateOverrides.blueprint = blueprintPanel;
-    if (selectionPanel) panelStateOverrides.selection = selectionPanel;
-    if (timePanel) panelStateOverrides.time = timePanel;
+    if (effectiveTopPanel) panelStateOverrides.top = effectiveTopPanel;
+    if (effectiveBlueprintPanel) {
+      panelStateOverrides.blueprint = effectiveBlueprintPanel;
+    }
+    if (effectiveSelectionPanel) {
+      panelStateOverrides.selection = effectiveSelectionPanel;
+    }
+    if (effectiveTimePanel) panelStateOverrides.time = effectiveTimePanel;
 
     async function bootViewer() {
       try {
@@ -284,7 +351,9 @@ export function RerunViewer({
       } catch (err) {
         if (!cancelled) {
           const message =
-            err instanceof Error ? err.message : "Failed to start Rerun WASM viewer.";
+            err instanceof Error
+              ? err.message
+              : "Failed to start Rerun WASM viewer.";
           setViewerError(message);
         }
       }
@@ -311,10 +380,10 @@ export function RerunViewer({
     activated,
     sourcesKey,
     resolvedTheme,
-    topPanel,
-    blueprintPanel,
-    selectionPanel,
-    timePanel,
+    effectiveTopPanel,
+    effectiveBlueprintPanel,
+    effectiveSelectionPanel,
+    effectiveTimePanel,
     hideWelcomeScreen,
     renderer,
     memoryLimit,
@@ -328,7 +397,9 @@ export function RerunViewer({
     return buildStandaloneRerunUrl(resolvedSources, resolvedTheme);
   }, [openUrl, mounted, resolvedSources, resolvedTheme]);
 
-  const resolvedHeight = typeof height === "number" ? `${height}px` : height;
+  const activeHeight = isMobile ? mobileHeight : height;
+  const resolvedHeight =
+    typeof activeHeight === "number" ? `${activeHeight}px` : activeHeight;
 
   const handleToggleFullscreen = () => {
     setExpanded((prev) => !prev);
@@ -345,119 +416,135 @@ export function RerunViewer({
       )}
       <section
         ref={cardRef}
+        data-rerun-autoload={String(effectiveAutoLoad)}
+        data-rerun-mobile={isMobile ? "true" : "false"}
         className={`flex flex-col overflow-hidden border border-[var(--border-subtle)] bg-[var(--surface-card)] shadow-xs ${
           expanded
-            ? "fixed inset-4 z-50 m-0 rounded-2xl shadow-2xl"
-            : "my-8 rounded-2xl"
+            ? "fixed inset-2 z-50 m-0 rounded-2xl shadow-2xl sm:inset-4"
+            : "my-6 rounded-2xl sm:my-8"
         }`}
       >
-      <div className="flex flex-wrap items-start justify-between gap-3 border-b border-[var(--border-subtle)] bg-[var(--surface-subtle)]/55 px-5 py-4 sm:px-6">
-        <div className="space-y-1">
-          <h3 className="m-0 text-sm font-semibold text-[var(--ink-primary)] sm:text-base">
-            {title}
-          </h3>
-          {description && (
-            <p className="m-0 text-xs leading-relaxed text-[var(--ink-secondary)]">
-              {description}
-            </p>
-          )}
+        <div className="flex flex-wrap items-start justify-between gap-2.5 border-b border-[var(--border-subtle)] bg-[var(--surface-subtle)]/55 px-4 py-3 sm:gap-3 sm:px-6 sm:py-4">
+          <div className="min-w-0 flex-1 space-y-1">
+            <h3 className="m-0 text-sm font-semibold text-[var(--ink-primary)] sm:text-base">
+              {title}
+            </h3>
+            {description && (
+              <p className="m-0 text-xs leading-relaxed text-[var(--ink-secondary)]">
+                {description}
+              </p>
+            )}
+          </div>
+          <div className="flex shrink-0 items-center gap-1.5 sm:gap-2">
+            <RuntimeBadge runtime="rerun" live={activated && !viewerError} />
+            {allowFullscreen && mounted && (
+              <button
+                type="button"
+                onClick={handleToggleFullscreen}
+                title={expanded ? "Exit fullscreen" : "Expand viewer"}
+                aria-label={expanded ? "Exit fullscreen" : "Expand viewer"}
+                className="inline-flex h-8 w-8 items-center justify-center rounded-full border border-[var(--border-subtle)] bg-[var(--surface-card)] text-[var(--ink-secondary)] transition-colors hover:border-[var(--brand-accent)] hover:text-[var(--brand-accent)] sm:h-7 sm:w-7"
+              >
+                {expanded ? (
+                  <Minimize2 className="h-3.5 w-3.5" aria-hidden="true" />
+                ) : (
+                  <Maximize2 className="h-3.5 w-3.5" aria-hidden="true" />
+                )}
+              </button>
+            )}
+            {standaloneHref && (
+              <a
+                href={standaloneHref}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex h-8 items-center gap-1 rounded-full border border-[var(--border-subtle)] bg-[var(--surface-card)] px-2.5 font-mono text-[11px] font-medium text-[var(--ink-secondary)] no-underline transition-colors hover:border-[var(--brand-accent)] hover:text-[var(--brand-accent)] sm:h-7"
+              >
+                <span>Open</span>
+                <ArrowUpRight className="h-3 w-3" aria-hidden="true" />
+              </a>
+            )}
+          </div>
         </div>
-        <div className="flex items-center gap-2">
-          <RuntimeBadge runtime="rerun" live={activated && !viewerError} />
-          {allowFullscreen && mounted && (
-            <button
-              type="button"
-              onClick={handleToggleFullscreen}
-              title={expanded ? "Exit fullscreen" : "Expand viewer"}
-              aria-label={expanded ? "Exit fullscreen" : "Expand viewer"}
-              className="inline-flex items-center justify-center rounded-full border border-[var(--border-subtle)] bg-[var(--surface-card)] p-1.5 text-[var(--ink-secondary)] transition-colors hover:border-[var(--brand-accent)] hover:text-[var(--brand-accent)]"
-            >
-              {expanded ? (
-                <Minimize2 className="h-3.5 w-3.5" aria-hidden="true" />
-              ) : (
-                <Maximize2 className="h-3.5 w-3.5" aria-hidden="true" />
-              )}
-            </button>
-          )}
-          {standaloneHref && (
-            <a
-              href={standaloneHref}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="inline-flex items-center gap-1 rounded-full border border-[var(--border-subtle)] bg-[var(--surface-card)] px-2.5 py-1 font-mono text-[11px] font-medium text-[var(--ink-secondary)] no-underline transition-colors hover:border-[var(--brand-accent)] hover:text-[var(--brand-accent)]"
-            >
-              <span>Open</span>
-              <ArrowUpRight className="h-3 w-3" aria-hidden="true" />
-            </a>
-          )}
-        </div>
-      </div>
 
-      <div
-        className={`relative w-full overflow-hidden bg-[var(--surface-page)] ${
-          expanded ? "min-h-0 flex-1" : ""
-        }`}
-        style={expanded ? undefined : { height: resolvedHeight }}
-      >
-        {rawSources.length === 0 ? (
-          <div className="flex h-full flex-col items-center justify-center gap-2 p-6 text-center text-xs text-[var(--ink-muted)]">
-            <Box className="h-6 w-6 opacity-60" aria-hidden="true" />
-            <p className="m-0 font-mono">
-              Provide a <code>src</code> prop pointing to a <code>.rrd</code>{" "}
-              recording.
-            </p>
-          </div>
-        ) : !activated ? (
-          <div className="bg-engineering-grid flex h-full flex-col items-center justify-center gap-4 p-6 text-center">
-            <div className="flex h-12 w-12 items-center justify-center rounded-2xl border border-[var(--border-subtle)] bg-[var(--surface-card)] text-[var(--brand-accent)] shadow-xs">
-              <Box className="h-6 w-6" aria-hidden="true" />
-            </div>
-            <div className="max-w-md space-y-1">
-              <p className="m-0 text-sm font-semibold text-[var(--ink-primary)]">
-                Interactive 3D &amp; Timeline Recording
-              </p>
-              <p className="m-0 text-xs text-[var(--ink-secondary)]">
-                Starts the in-browser Rerun WebAssembly viewer to scrub
-                timelines, orbit 3D views, and inspect logged tensors or sensor
-                streams.
+        <div
+          className={`relative w-full overflow-hidden bg-[var(--surface-page)] ${
+            expanded ? "min-h-0 flex-1" : ""
+          }`}
+          style={
+            expanded
+              ? undefined
+              : {
+                  height: resolvedHeight,
+                  maxHeight: isMobile ? "66svh" : undefined,
+                }
+          }
+        >
+          {rawSources.length === 0 ? (
+            <div className="flex h-full flex-col items-center justify-center gap-2 p-6 text-center text-xs text-[var(--ink-muted)]">
+              <Box className="h-6 w-6 opacity-60" aria-hidden="true" />
+              <p className="m-0 font-mono">
+                Provide a <code>src</code> prop pointing to a <code>.rrd</code>{" "}
+                recording.
               </p>
             </div>
-            <button
-              type="button"
-              onClick={() => setActivated(true)}
-              className="inline-flex items-center gap-2 rounded-full bg-[var(--brand-accent)] px-4 py-2 font-mono text-xs font-medium text-white shadow-xs transition-opacity hover:opacity-90"
-            >
-              <Play className="h-3.5 w-3.5 fill-current" aria-hidden="true" />
-              <span>Load Rerun WASM Viewer</span>
-            </button>
-          </div>
-        ) : (
-          <>
-            <div
-              ref={containerRef}
-              data-rerun-ready={viewerReady ? "true" : "false"}
-              className="relative h-full w-full"
-            />
-            {viewerError && (
-              <div className="absolute inset-0 flex flex-col items-center justify-center gap-2 bg-[var(--surface-page)]/95 p-6 text-center">
+          ) : !activated ? (
+            <div className="bg-engineering-grid flex h-full flex-col items-center justify-center gap-4 p-5 text-center sm:p-6">
+              <div className="flex h-12 w-12 items-center justify-center rounded-2xl border border-[var(--border-subtle)] bg-[var(--surface-card)] text-[var(--brand-accent)] shadow-xs">
+                <Box className="h-6 w-6" aria-hidden="true" />
+              </div>
+              <div className="max-w-md space-y-1">
                 <p className="m-0 text-sm font-semibold text-[var(--ink-primary)]">
-                  Unable to start Rerun WASM viewer
+                  {effectiveAutoLoad === "visible"
+                    ? "Preparing 3D & Timeline Viewer…"
+                    : "Interactive 3D & Timeline Recording"}
                 </p>
-                <p className="m-0 max-w-md font-mono text-xs text-[var(--ink-muted)]">
-                  {viewerError}
+                <p className="m-0 text-xs text-[var(--ink-secondary)]">
+                  Starts the in-browser Rerun WebAssembly viewer to scrub
+                  timelines, orbit 3D views, and inspect logged tensors or
+                  sensor streams.
                 </p>
               </div>
-            )}
-          </>
-        )}
-      </div>
-
-      {caption && !expanded && (
-        <div className="border-t border-[var(--border-subtle)] bg-[var(--surface-subtle)]/60 px-5 py-2.5 text-xs text-[var(--ink-muted)] sm:px-6">
-          {caption}
+              <button
+                type="button"
+                onClick={() => setActivated(true)}
+                className="inline-flex min-h-10 items-center gap-2 rounded-full bg-[var(--brand-accent)] px-4 py-2 font-mono text-xs font-medium text-white shadow-xs transition-opacity hover:opacity-90"
+              >
+                <Play className="h-3.5 w-3.5 fill-current" aria-hidden="true" />
+                <span>Load Rerun WASM Viewer</span>
+              </button>
+            </div>
+          ) : (
+            <>
+              <div
+                ref={containerRef}
+                data-rerun-ready={viewerReady ? "true" : "false"}
+                className="relative h-full w-full"
+              />
+              {viewerError && (
+                <div className="absolute inset-0 flex flex-col items-center justify-center gap-2 bg-[var(--surface-page)]/95 p-6 text-center">
+                  <p className="m-0 text-sm font-semibold text-[var(--ink-primary)]">
+                    Unable to start Rerun WASM viewer
+                  </p>
+                  <p className="m-0 max-w-md font-mono text-xs text-[var(--ink-muted)]">
+                    {viewerError}
+                  </p>
+                </div>
+              )}
+            </>
+          )}
         </div>
-      )}
-    </section>
+
+        {(caption || isMobile) && !expanded && (
+          <div className="flex flex-wrap items-center justify-between gap-2 border-t border-[var(--border-subtle)] bg-[var(--surface-subtle)]/60 px-4 py-2 text-xs text-[var(--ink-muted)] sm:px-6 sm:py-2.5">
+            {caption ? <span>{caption}</span> : <span />}
+            {isMobile && (
+              <span className="font-mono text-[10px] opacity-80">
+                Pinch/drag to orbit · tap expand for full view
+              </span>
+            )}
+          </div>
+        )}
+      </section>
     </>
   );
 }

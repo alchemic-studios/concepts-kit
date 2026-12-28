@@ -49,7 +49,7 @@ export function SandboxFrame({
   children: ReactNode;
 }) {
   return (
-    <section className="my-8 space-y-4 rounded-2xl border border-[var(--border-subtle)] bg-[var(--surface-card)] p-5 shadow-xs sm:p-6">
+    <section className="my-6 space-y-4 rounded-2xl border border-[var(--border-subtle)] bg-[var(--surface-card)] p-4 shadow-xs sm:my-8 sm:p-6">
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div className="space-y-1">
           <h3 className="text-sm font-semibold text-[var(--ink-primary)] sm:text-base">
