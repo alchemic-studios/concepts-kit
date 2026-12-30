@@ -93,32 +93,6 @@ export function ConceptsFooter({
                 {CONCEPTS_BRAND.umbrellaDomain}
               </a>
             </p>
-            <span aria-hidden="true" className="hidden sm:inline">
-              ·
-            </span>
-            <p className="font-mono text-[11px]">
-              Agents:{" "}
-              <a
-                href="/llms.txt"
-                className="underline decoration-[var(--border-strong)] underline-offset-2 hover:text-[var(--brand-accent)]"
-              >
-                llms.txt
-              </a>
-              {" · "}
-              <a
-                href="/llms-full.txt"
-                className="underline decoration-[var(--border-strong)] underline-offset-2 hover:text-[var(--brand-accent)]"
-              >
-                llms-full.txt
-              </a>
-              {" · "}
-              <a
-                href="/agent/index.json"
-                className="underline decoration-[var(--border-strong)] underline-offset-2 hover:text-[var(--brand-accent)]"
-              >
-                index.json
-              </a>
-            </p>
           </div>
           <p>{footnote ?? CONCEPTS_BRAND.motto}</p>
         </div>

@@ -2,7 +2,7 @@
 
 import type { ComponentType, ReactNode } from "react";
 import { useEffect, useState } from "react";
-import { Bot, Menu, X } from "lucide-react";
+import { Menu, X } from "lucide-react";
 import { getConceptsSite, type ConceptsSiteId } from "../network";
 import { ConceptsMark } from "./ConceptsMark";
 import { ThemeToggle } from "./ThemeToggle";
@@ -148,28 +148,6 @@ export function ConceptsHeader({
                 );
               })}
             </ul>
-            <div className="mt-3 flex items-center justify-between border-t border-[var(--border-subtle)] pt-3 font-mono text-[11px] text-[var(--ink-muted)]">
-              <span className="inline-flex items-center gap-1.5">
-                <Bot className="h-3.5 w-3.5" aria-hidden="true" />
-                <span>AI Agents</span>
-              </span>
-              <div className="flex items-center gap-3">
-                <a
-                  href="/llms.txt"
-                  onClick={() => setMobileOpen(false)}
-                  className="hover:text-[var(--brand-accent)]"
-                >
-                  llms.txt
-                </a>
-                <a
-                  href="/agent/index.json"
-                  onClick={() => setMobileOpen(false)}
-                  className="hover:text-[var(--brand-accent)]"
-                >
-                  index.json
-                </a>
-              </div>
-            </div>
           </div>
         </>
       )}
