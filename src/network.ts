@@ -47,9 +47,9 @@ export const CONCEPTS_SITES: readonly ConceptsSiteMeta[] = [
     shortName: "Robotics",
     domain: "roboticsconcepts.dev",
     url: "https://roboticsconcepts.dev",
-    tagline: "Interactive robotics fundamentals from kinematics to robot AI",
+    tagline: "How far can we get with just a browser?",
     description:
-      "Build spatial and physical robotics intuition visually in the browser — from coordinate frames and kinematics to dynamics, SLAM, and modern robot learning.",
+      "So, maybe you’re looking to get into robotics and you’re trying to figure out which robot to buy. What if we held off on buying one for a bit and saw how far we could get with just a browser?",
     accentVar: "var(--accent-robotics)",
     accentLight: "#1d4ed8",
     accentDark: "#60a5fa",
