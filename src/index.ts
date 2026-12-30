@@ -30,3 +30,19 @@ export {
 } from "./types";
 
 export { getGlossary, glossaryText, type GlossaryEntry } from "./glossary";
+
+export {
+  CONCEPT_NODES,
+  CONCEPT_PATHS,
+  getConcept,
+  getGlossaryEntry,
+  getLearningPath,
+  getLearningPaths,
+  getRelatedConcepts,
+  type ConceptNode,
+  type ConceptRelationKind,
+  type DifficultyLevel,
+  type LearningPathDefinition,
+  type LearningPathStep,
+  type RelatedConceptMatch,
+} from "./concept-graph";

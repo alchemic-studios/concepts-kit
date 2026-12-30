@@ -486,6 +486,164 @@ export function mdxToAgentMarkdown(
     }
   );
 
+  // Inline <GlossaryTerm term="...">label</GlossaryTerm> or self-closing <GlossaryTerm term="..." />
+  out = out.replace(
+    /<GlossaryTerm\b([\s\S]*?)>([\s\S]*?)<\/GlossaryTerm>/g,
+    (_, attrs: string, inner: string) => {
+      const term = extractAttr(attrs, "term") ?? "";
+      const label = inner.trim() || term;
+      return `**${label}**`;
+    }
+  );
+  out = out.replace(/<GlossaryTerm\b([\s\S]*?)\/>/g, (_, attrs: string) => {
+    const term = extractAttr(attrs, "term") ?? "";
+    return term ? `**${term}**` : "";
+  });
+
+  // Inline <ReferenceLink label="..." title="..." url="..." />
+  out = out.replace(/<ReferenceLink\b([\s\S]*?)\/>/g, (_, attrs: string) => {
+    const label = extractAttr(attrs, "label") ?? extractAttr(attrs, "title") ?? "ref";
+    const url = extractAttr(attrs, "url");
+    return url ? `[${label}](${url})` : `[${label}]`;
+  });
+
+  // Inline <DifficultyBadge level="..." />
+  out = out.replace(/<DifficultyBadge\b([\s\S]*?)\/>/g, (_, attrs: string) => {
+    const level = extractAttr(attrs, "level") ?? "beginner";
+    return `*(Difficulty: ${level})*`;
+  });
+
+  // <Misconception myth="..." reality="..." why="..." />
+  out = out.replace(/<Misconception\b([\s\S]*?)\/>/g, (_, attrs: string) => {
+    const title = extractAttr(attrs, "title") ?? "Common Misconception";
+    const myth = extractAttr(attrs, "myth");
+    const reality = extractAttr(attrs, "reality");
+    const why = extractAttr(attrs, "why");
+    const lines = [`> **${title}**`];
+    if (myth) lines.push(`> - **What people assume:** ${myth}`);
+    if (reality) lines.push(`> - **What actually happens:** ${reality}`);
+    if (why) lines.push(`> - **Why:** ${why}`);
+    return `\n${lines.join("\n")}\n`;
+  });
+
+  // <PredictionCheck prompt="..." outcome="..." /> or with children
+  out = out.replace(
+    /<PredictionCheck\b([\s\S]*?)>([\s\S]*?)<\/PredictionCheck>/g,
+    (_, attrs: string, body: string) => {
+      const prompt = extractAttr(attrs, "prompt") ?? "";
+      const outcome = extractAttr(attrs, "outcome") ?? body.trim();
+      return `\n> **Predict:** ${prompt}\n>\n> **Outcome:** ${outcome}\n`;
+    }
+  );
+  out = out.replace(/<PredictionCheck\b([\s\S]*?)\/>/g, (_, attrs: string) => {
+    const prompt = extractAttr(attrs, "prompt") ?? "";
+    const outcome = extractAttr(attrs, "outcome") ?? "";
+    return `\n> **Predict:** ${prompt}${outcome ? `\n> **Outcome:** ${outcome}` : ""}\n`;
+  });
+
+  // <Exercise title="..." prompt="..." solution="..." /> or with children
+  out = out.replace(
+    /<Exercise\b([\s\S]*?)>([\s\S]*?)<\/Exercise>/g,
+    (_, attrs: string, body: string) => {
+      const title = extractAttr(attrs, "title") ?? "Exercise";
+      const prompt = extractAttr(attrs, "prompt");
+      const solution = extractAttr(attrs, "solution");
+      const lines = [`\n### Exercise: ${title}`];
+      if (prompt) lines.push("", prompt);
+      if (body.trim()) lines.push("", body.trim());
+      if (solution) lines.push("", `**Solution:** ${solution}`);
+      return `${lines.join("\n")}\n`;
+    }
+  );
+  out = out.replace(/<Exercise\b([\s\S]*?)\/>/g, (_, attrs: string) => {
+    const title = extractAttr(attrs, "title") ?? "Exercise";
+    const prompt = extractAttr(attrs, "prompt");
+    const solution = extractAttr(attrs, "solution");
+    const lines = [`\n### Exercise: ${title}`];
+    if (prompt) lines.push("", prompt);
+    if (solution) lines.push("", `**Solution:** ${solution}`);
+    return `${lines.join("\n")}\n`;
+  });
+
+  // <ResourceCard> / <NotebookCard>
+  out = out.replace(
+    /<(ResourceCard|NotebookCard)\b([\s\S]*?)\/>/g,
+    (_, tag: string, attrs: string) => {
+      const title = extractAttr(attrs, "title") ?? tag;
+      const url =
+        extractAttr(attrs, "url") ??
+        extractAttr(attrs, "colabUrl") ??
+        extractAttr(attrs, "githubUrl") ??
+        extractAttr(attrs, "marimoUrl");
+      const desc = extractAttr(attrs, "description");
+      return `\n- **${url ? `[${title}](${url})` : title}**${desc ? ` — ${desc}` : ""}\n`;
+    }
+  );
+
+  // <OutputBlock command="..." output="..." />
+  out = out.replace(/<OutputBlock\b([\s\S]*?)\/>/g, (_, attrs: string) => {
+    const command = extractAttr(attrs, "command");
+    const output = extractAttr(attrs, "output") ?? "";
+    return `\n\`\`\`text\n${command ? `$ ${command}\n` : ""}${unescapeJsString(output)}\n\`\`\`\n`;
+  });
+
+  // Generic clean Markdown fallback for remaining self-closing interactive widgets
+  const interactiveTags = [
+    "LearningObjectives",
+    "Prerequisites",
+    "KeyTakeaways",
+    "Flashcards",
+    "FeynmanCheck",
+    "InteractivePlot",
+    "ParameterPlayground",
+    "DataTable",
+    "StepThrough",
+    "BeforeAfter",
+    "Timeline",
+    "EquationExplorer",
+    "MatrixViewer",
+    "ArchitectureDiagram",
+    "ScaleExplorer",
+    "CodeWalkthrough",
+    "CodeDiff",
+    "Experiment",
+    "BenchmarkChart",
+    "CostCalculator",
+    "DatasetExplorer",
+    "LearningPath",
+    "ConceptMap",
+    "RelatedConcepts",
+    "SeriesNavigation",
+    "ReadingProgress",
+    "ContinueLearning",
+    "AudioPlayer",
+    "ChapterVideo",
+    "Transcript",
+    "ImageGallery",
+    "AnnotatedImage",
+    "ModelViewer",
+    "MediaComparison",
+  ].join("|");
+
+  out = out.replace(
+    new RegExp(`<(${interactiveTags})\\b([\\s\\S]*?)\\/>`, "g"),
+    (_, tag: string, attrs: string) => {
+      const title =
+        extractAttr(attrs, "title") ??
+        extractAttr(attrs, "name") ??
+        extractAttr(attrs, "concept") ??
+        extractAttr(attrs, "preset") ??
+        extractAttr(attrs, "pathId") ??
+        extractAttr(attrs, "center");
+      const src = extractAttr(attrs, "src");
+      const caption = extractAttr(attrs, "caption") ?? extractAttr(attrs, "description");
+      const header = title ? `[Interactive ${tag}: ${title}]` : `[Interactive ${tag}]`;
+      const lines = [`> **${header}**${src ? ` — ${resolveAssetUrl(src, baseUrl)}` : ""}`];
+      if (caption) lines.push(`> ${caption}`);
+      return `\n${lines.join("\n")}\n`;
+    }
+  );
+
   // Clean up excessive blank lines
   return out.replace(/\n{3,}/g, "\n\n").trim();
 }

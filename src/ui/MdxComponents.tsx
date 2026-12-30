@@ -3,6 +3,16 @@ import type { SandboxRuntimeKind } from "../types";
 import { AgentTrace } from "./AgentTrace";
 import { CodeBlock, MdxPre } from "./CodeBlock";
 import {
+  BenchmarkChart,
+  CodeDiff,
+  CodeWalkthrough,
+  CostCalculator,
+  DatasetExplorer,
+  Experiment,
+  NotebookCard,
+  OutputBlock,
+} from "./CodeExperimentComponents";
+import {
   Compare,
   ComparePane,
   DeepDive,
@@ -13,12 +23,57 @@ import {
   ShortEmbed,
   VideoClip,
 } from "./EditorialComponents";
+import {
+  Exercise,
+  FeynmanCheck,
+  Flashcards,
+  GlossaryTerm,
+  KeyTakeaways,
+  LearningObjectives,
+  Misconception,
+  PredictionCheck,
+  Prerequisites,
+} from "./LearningComponents";
 import { MarimoEmbed, MarimoSection } from "./MarimoComponents";
+import {
+  ArchitectureDiagram,
+  EquationExplorer,
+  MatrixViewer,
+  ScaleExplorer,
+} from "./MathSystemComponents";
 import { MermaidDiagram } from "./MermaidDiagram";
+import {
+  AnnotatedImage,
+  AudioPlayer,
+  ChapterVideo,
+  ImageGallery,
+  MediaComparison,
+  ModelViewer,
+  Transcript,
+} from "./MultimediaComponents";
+import {
+  ConceptMap,
+  ContinueLearning,
+  DifficultyBadge,
+  LearningPath,
+  ReadingProgress,
+  ReferenceLink,
+  RelatedConcepts,
+  ResourceCard,
+  SeriesNavigation,
+} from "./NavigationComponents";
 import { QuickCheckCard } from "./QuickCheckCard";
 import { RerunViewer } from "./RerunViewer";
 import { RuntimeBadge } from "./RuntimeBadge";
 import { Tab, Tabs } from "./Tabs";
+import {
+  BeforeAfter,
+  DataTable,
+  InteractivePlot,
+  ParameterPlayground,
+  StepThrough,
+  Timeline,
+} from "./VisualizationComponents";
 
 const CALLOUT_STYLES = {
   note: "border-[var(--brand-accent)]/35 bg-[var(--brand-accent-soft)]",
@@ -129,4 +184,52 @@ export const conceptsMdxComponents = {
   AgentTrace,
   VideoClip,
   ShortEmbed,
+  // 1. Learning and comprehension
+  LearningObjectives,
+  Prerequisites,
+  GlossaryTerm,
+  KeyTakeaways,
+  PredictionCheck,
+  Exercise,
+  Misconception,
+  Flashcards,
+  FeynmanCheck,
+  // 2. Interactive visualizations
+  InteractivePlot,
+  ParameterPlayground,
+  DataTable,
+  StepThrough,
+  BeforeAfter,
+  Timeline,
+  EquationExplorer,
+  MatrixViewer,
+  ArchitectureDiagram,
+  ScaleExplorer,
+  // 3. Code and experimentation
+  CodeWalkthrough,
+  CodeDiff,
+  NotebookCard,
+  Experiment,
+  OutputBlock,
+  BenchmarkChart,
+  CostCalculator,
+  DatasetExplorer,
+  // 4. Content discovery and navigation
+  LearningPath,
+  ConceptMap,
+  RelatedConcepts,
+  SeriesNavigation,
+  DifficultyBadge,
+  ReadingProgress,
+  ContinueLearning,
+  ReferenceLink,
+  ResourceCard,
+  // 5. Multimedia
+  AudioPlayer,
+  ChapterVideo,
+  Transcript,
+  ImageGallery,
+  AnnotatedImage,
+  ModelViewer,
+  MediaComparison,
 };
