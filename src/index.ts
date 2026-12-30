@@ -28,3 +28,5 @@ export {
   type RuntimeMeta,
   type SandboxRuntimeKind,
 } from "./types";
+
+export { getGlossary, glossaryText, type GlossaryEntry } from "./glossary";
