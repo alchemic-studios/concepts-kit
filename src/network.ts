@@ -49,7 +49,7 @@ export const CONCEPTS_SITES: readonly ConceptsSiteMeta[] = [
     url: "https://roboticsconcepts.dev",
     tagline: "Learn robotics by experimenting in your browser.",
     description:
-      "Let’s teach a robot to steer, avoid obstacles and park right in your browser.",
+      "Explore how robots move, navigate the world and learn from experience through interactive tutorials and simulations you can run right in your browser.",
     accentVar: "var(--accent-robotics)",
     accentLight: "#1d4ed8",
     accentDark: "#60a5fa",
