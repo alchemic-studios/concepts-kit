@@ -66,10 +66,12 @@ export interface RerunViewerProps {
    */
   deferLoad?: boolean;
   /**
-   * External link for the "Open" button in the header; set `false` to hide.
-   * Defaults to opening the recording on `app.rerun.io`.
+   * External link for the "Open" button in the header; defaults to `false` (hidden)
+   * so embeds blend seamlessly into articles. Pass a URL or `"auto"` to show it.
    */
-  openUrl?: string | false;
+  openUrl?: string | boolean;
+  /** Shows the "Rerun WASM" runtime badge in the header (defaults to false). */
+  showRuntimeBadge?: boolean;
   /** Shows a fullscreen expand/collapse button in the header (defaults to true). */
   allowFullscreen?: boolean;
 }
@@ -139,7 +141,7 @@ export function RerunViewer({
   mobileHeight = 380,
   autoLoad,
   theme = "auto",
-  topPanel,
+  topPanel = "hidden",
   blueprintPanel = "collapsed",
   selectionPanel = "collapsed",
   timePanel,
@@ -148,7 +150,8 @@ export function RerunViewer({
   memoryLimit,
   wasmBaseUrl,
   deferLoad = false,
-  openUrl,
+  openUrl = false,
+  showRuntimeBadge = false,
   allowFullscreen = true,
 }: RerunViewerProps) {
   const effectiveAutoLoad: RerunAutoLoadMode =
@@ -391,8 +394,8 @@ export function RerunViewer({
   ]);
 
   const standaloneHref = useMemo(() => {
-    if (openUrl === false) return "";
-    if (typeof openUrl === "string") return openUrl;
+    if (!openUrl) return "";
+    if (typeof openUrl === "string" && openUrl !== "auto") return openUrl;
     if (!mounted || resolvedSources.length === 0) return "";
     return buildStandaloneRerunUrl(resolvedSources, resolvedTheme);
   }, [openUrl, mounted, resolvedSources, resolvedTheme]);
@@ -436,7 +439,9 @@ export function RerunViewer({
             )}
           </div>
           <div className="flex shrink-0 items-center gap-1.5 sm:gap-2">
-            <RuntimeBadge runtime="rerun" live={activated && !viewerError} />
+            {showRuntimeBadge && (
+              <RuntimeBadge runtime="rerun" live={activated && !viewerError} />
+            )}
             {allowFullscreen && mounted && (
               <button
                 type="button"
